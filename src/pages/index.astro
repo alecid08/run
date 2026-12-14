@@ -1,11 +1,106 @@
 ---
-import Welcome from '../components/Welcome.astro';
+// src/pages/index.astro
 import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+import ConfigModal from '../components/ConfigModal.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Import all sections
+import Dashboard from '../components/Dashboard.astro';
+import Plan from '../components/Plan.astro';
+import RegistrarSesion from '../components/RegistrarSesion.astro';
+import Metricas from '../components/Metricas.astro';
+import Tendones from '../components/Tendones.astro';
+import Nutricion from '../components/Nutricion.astro';
+import Carrera from '../components/Carrera.astro';
+import Gpx from '../components/Gpx.astro';
 ---
 
 <Layout>
-	<Welcome />
+  <!-- Menú de Navegación (responsivo) -->
+  <Navigation />
+
+  <!-- Contenedor Principal de la SPA -->
+  <main id="app-container" class="flex-grow overflow-y-auto min-h-screen">
+    <Dashboard />
+    <Plan />
+    <RegistrarSesion />
+    <Metricas />
+    <Tendones />
+    <Nutricion />
+    <Carrera />
+    <Gpx />
+  </main>
+
+  <!-- Modal de Configuración Global -->
+  <ConfigModal />
 </Layout>
+
+<script>
+  import { DB } from '../scripts/db.js';
+
+  // ── ENRUTAMIENTO Y SPA ──
+  function navigateTo(sectionId: string) {
+    // Ocultar todas las secciones
+    document.querySelectorAll('.app-section').forEach(s => s.classList.add('section-hidden'));
+    
+    // Mostrar la sección activa
+    const activeSection = document.getElementById('section-' + sectionId);
+    if (activeSection) {
+      activeSection.classList.remove('section-hidden');
+    }
+
+    // Actualizar estados visuales de los enlaces de navegación (escritorio y móvil)
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('tab-active'));
+    document.querySelectorAll('[data-section="' + sectionId + '"]').forEach(l => l.classList.add('tab-active'));
+
+    // Guardar última sección visitada
+    localStorage.setItem('lastSection', sectionId);
+
+    // Mapear y llamar dinámicamente a las funciones de renderizado de cada componente si están registradas
+    const customMap: Record<string, string> = {
+      'dashboard': 'renderDashboard',
+      'plan': 'renderPlanSection',
+      'sesiones': 'renderZonasSesiones',
+      'metricas': 'renderMetricasSection',
+      'tendones': 'renderTendonesSection',
+      'nutricion': 'renderNutricionSection',
+      'carrera': 'renderCarreraSection',
+      'gpx': 'renderGPXHistorial'
+    };
+    
+    const fnName = customMap[sectionId];
+    if (fnName && typeof (window as any)[fnName] === 'function') {
+      (window as any)[fnName]();
+    }
+  }
+
+  // Inicializador principal de la SPA
+  function initApp() {
+    // 1. Inicializar LocalStorage con datos por defecto
+    DB.initLocalStorageData();
+    console.log("Marabana 2026 SPA inicializada correctamente.");
+    
+    // 2. Comprobar recalibración cada 14 días
+    const lastRecalib = localStorage.getItem('ultima_recalibracion');
+    const now = Date.now();
+    if (!lastRecalib || (now - parseInt(lastRecalib, 10)) >= 14 * 24 * 60 * 60 * 1000) {
+      if (typeof (window as any).recalibrarZonas === 'function') {
+        (window as any).recalibrarZonas();
+      }
+    }
+
+    // 3. Restaurar última sección vista (o cargar dashboard por defecto)
+    const last = localStorage.getItem('lastSection') || 'dashboard';
+    navigateTo(last);
+  }
+
+  // Exponer navigateTo en window para compatibilidad
+  if (typeof window !== 'undefined') {
+    (window as any).navigateTo = navigateTo;
+    
+    // Ejecutar inicialización al cargar la página
+    window.addEventListener('load', () => {
+      initApp();
+    });
+  }
+</script>

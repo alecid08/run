@@ -1,0 +1,101 @@
+---
+// src/components/ConfigModal.astro
+---
+
+<div id="modal-configuracion" class="fixed inset-0 bg-primary/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="brutal-card bg-surface-bright p-6 max-w-md w-full brutal-shadow">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b-2 border-primary">
+            <h3 class="font-headline font-bold uppercase text-lg text-primary">Configuración de Usuario</h3>
+            <button onclick="cerrarModalConfiguracion()" class="brutal-button bg-secondary text-on-secondary p-1 flex items-center justify-center">
+                <span class="material-symbols-outlined text-sm">close</span>
+            </button>
+        </div>
+        <div class="mb-6">
+            <h4 class="font-headline font-bold uppercase text-xs text-on-surface-variant mb-2">Ajustes de Rendimiento</h4>
+            <label for="input-vdot" class="block text-xs font-bold uppercase mb-1">Nuevo VDOT Actual (30 - 65):</label>
+            <input type="number" id="input-vdot" step="0.1" min="30" max="65" class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline text-sm mb-4" />
+        </div>
+        <div class="mb-6 pt-4 border-t border-primary/20">
+            <h4 class="font-headline font-bold uppercase text-xs text-on-surface-variant mb-3">Gestión de Copias de Seguridad (DB)</h4>
+            <div class="flex flex-col gap-2">
+                <button onclick="DB.exportarTodo()" class="brutal-button bg-primary-container text-on-primary-container text-xs py-2.5 w-full flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-sm">download</span>
+                    <span>Exportar Base de Datos</span>
+                </button>
+                <label class="brutal-button bg-surface-dim hover:bg-primary-container text-xs py-2.5 w-full flex items-center justify-center gap-2 cursor-pointer text-center">
+                    <span class="material-symbols-outlined text-sm">upload</span>
+                    <span>Restaurar Base de Datos</span>
+                    <input type="file" id="import-backup-file-modal" class="hidden" accept=".json" onchange="DB.importarBackup(this.files[0])">
+                </label>
+            </div>
+        </div>
+        <div class="flex gap-2 pt-2 border-t-2 border-primary">
+            <button onclick="guardarConfiguracion()" class="brutal-button bg-primary text-on-primary hover:bg-secondary hover:text-on-primary px-4 py-2 w-full font-bold">Guardar</button>
+            <button onclick="cerrarModalConfiguracion()" class="brutal-button bg-surface-dim px-4 py-2 w-full font-bold">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { DB } from '../scripts/db.js';
+    import { mostrarToast } from '../scripts/utils.js';
+
+    function abrirModalConfiguracion() {
+        const config = DB.getConfig();
+        const input = document.getElementById('input-vdot') as HTMLInputElement;
+        if (input) {
+            input.value = String(config.vdot_actual);
+        }
+        const modal = document.getElementById('modal-configuracion');
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function abrirModalVDOT() {
+        abrirModalConfiguracion();
+    }
+
+    function cerrarModalConfiguracion() {
+        const modal = document.getElementById('modal-configuracion');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function cerrarModalVDOT() {
+        cerrarModalConfiguracion();
+    }
+
+    function guardarConfiguracion() {
+        const input = document.getElementById('input-vdot') as HTMLInputElement;
+        if (!input) return;
+        const nuevoVdot = parseFloat(input.value);
+        if (isNaN(nuevoVdot) || nuevoVdot < 30 || nuevoVdot > 65) {
+            mostrarToast('Por favor introduce un VDOT válido entre 30 y 65', 'error');
+            return;
+        }
+        const config = DB.getConfig();
+        config.vdot_actual = nuevoVdot;
+        DB.saveConfig(config);
+        cerrarModalConfiguracion();
+        mostrarToast('Configuración guardada correctamente', 'success');
+        if (window.renderDashboard) {
+            window.renderDashboard();
+        }
+    }
+
+    function guardarVDOT() {
+        guardarConfiguracion();
+    }
+
+    // Export to window to maintain inline onclick/onchange handlers
+    if (typeof window !== 'undefined') {
+        window.abrirModalConfiguracion = abrirModalConfiguracion;
+        window.abrirModalVDOT = abrirModalVDOT;
+        window.cerrarModalConfiguracion = cerrarModalConfiguracion;
+        window.cerrarModalVDOT = cerrarModalVDOT;
+        window.guardarConfiguracion = guardarConfiguracion;
+        window.guardarVDOT = guardarVDOT;
+    }
+</script>

@@ -1,0 +1,169 @@
+---
+// src/components/Navigation.astro
+---
+
+<!-- NAV MÓVIL -->
+<header id="mobile-nav" class="md:hidden flex items-center justify-between p-4 bg-surface-bright border-b-[3px] border-primary sticky top-0 z-40">
+    <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary-container bg-primary p-1 rounded-sm">emoji_events</span>
+        <span class="font-headline font-bold uppercase tracking-tight text-primary">Marabana 2026</span>
+    </div>
+    <button id="mobile-menu-toggle" class="brutal-button bg-primary-container p-2 flex items-center justify-center">
+        <span class="material-symbols-outlined">menu</span>
+    </button>
+</header>
+
+<!-- Mobile Menu Drawer (Overlay) -->
+<div id="mobile-menu" class="fixed inset-0 bg-primary bg-opacity-50 z-50 hidden md:hidden flex justify-end">
+    <div class="w-64 bg-surface-bright border-l-[3px] border-primary p-6 flex flex-col gap-2 h-full brutal-shadow">
+        <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-primary">
+            <span class="font-headline font-bold uppercase text-primary">Menú</span>
+            <button id="mobile-menu-close" class="brutal-button bg-secondary text-on-secondary p-1 flex items-center justify-center">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="flex-grow flex flex-col gap-2 overflow-y-auto">
+            <button data-section="dashboard" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="font-headline font-bold uppercase text-sm">Panel de Control</span>
+            </button>
+            <button data-section="plan" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">calendar_today</span>
+                <span class="font-headline font-bold uppercase text-sm">Plan de Entrenamiento</span>
+            </button>
+            <button data-section="sesiones" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">add_circle</span>
+                <span class="font-headline font-bold uppercase text-sm">Registrar Sesión</span>
+            </button>
+            <button data-section="metricas" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="font-headline font-bold uppercase text-sm">Métricas de Rendimiento</span>
+            </button>
+            <button data-section="tendones" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">fitness_center</span>
+                <span class="font-headline font-bold uppercase text-sm">Protocolo Tendinoso</span>
+            </button>
+            <button data-section="nutricion" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">restaurant</span>
+                <span class="font-headline font-bold uppercase text-sm">Nutrición Diaria</span>
+            </button>
+            <button data-section="carrera" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">emoji_events</span>
+                <span class="font-headline font-bold uppercase text-sm">Día de Carrera</span>
+            </button>
+            <button data-section="gpx" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+                <span class="material-symbols-outlined">upload_file</span>
+                <span class="font-headline font-bold uppercase text-sm">Importar GPX</span>
+            </button>
+        </div>
+        <div class="mt-auto pt-6 border-t-2 border-primary">
+            <button id="mobile-menu-config" class="brutal-button bg-surface-dim hover:bg-primary-container text-xs py-2.5 w-full flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">settings</span>
+                <span>Configuración</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- SIDEBAR ESCRITORIO -->
+<nav id="sidebar" class="hidden md:flex flex-col w-72 h-screen bg-surface-bright border-r-[3px] border-primary p-6 shrink-0 sticky top-0">
+    <div class="mb-8 brutal-card bg-primary-container p-4">
+        <h1 class="text-xl font-bold uppercase tracking-tight text-primary">Marabana 2026</h1>
+        <p class="text-xs text-on-surface-variant uppercase font-semibold">Alejandro Performance</p>
+    </div>
+    <div class="flex-grow flex flex-col gap-2 overflow-y-auto pr-1">
+        <button data-section="dashboard" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="font-headline font-bold uppercase text-sm">Panel de Control</span>
+        </button>
+        <button data-section="plan" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">calendar_today</span>
+            <span class="font-headline font-bold uppercase text-sm">Plan de Entrenamiento</span>
+        </button>
+        <button data-section="sesiones" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span class="font-headline font-bold uppercase text-sm">Registrar Sesión</span>
+        </button>
+        <button data-section="metricas" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">insights</span>
+            <span class="font-headline font-bold uppercase text-sm">Métricas de Rendimiento</span>
+        </button>
+        <button data-section="tendones" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">fitness_center</span>
+            <span class="font-headline font-bold uppercase text-sm">Protocolo Tendinoso</span>
+        </button>
+        <button data-section="nutricion" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">restaurant</span>
+            <span class="font-headline font-bold uppercase text-sm">Nutrición Diaria</span>
+        </button>
+        <button data-section="carrera" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">emoji_events</span>
+            <span class="font-headline font-bold uppercase text-sm">Día de Carrera</span>
+        </button>
+        <button data-section="gpx" class="nav-link brutal-button w-full text-left px-4 py-3 flex items-center gap-3 bg-surface hover:bg-primary-container text-on-surface transition-all">
+            <span class="material-symbols-outlined">upload_file</span>
+            <span class="font-headline font-bold uppercase text-sm">Importar GPX</span>
+        </button>
+    </div>
+    <div class="mt-auto pt-6 border-t-[3px] border-primary">
+        <button id="sidebar-config" class="brutal-button bg-surface-dim hover:bg-primary-container text-xs py-2.5 w-full flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-sm">settings</span>
+            <span>Configuración</span>
+        </button>
+    </div>
+</nav>
+
+<script>
+    // En Astro, los scripts se ejecutan en el navegador cuando el componente se carga.
+    // Manejo de visibilidad del menú móvil
+    const mobileToggle = document.getElementById('mobile-menu-toggle');
+    const mobileClose = document.getElementById('mobile-menu-close');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (mobileToggle && mobileMenu) {
+        mobileToggle.addEventListener('click', () => {
+            mobileMenu.classList.remove('hidden');
+        });
+    }
+
+    if (mobileClose && mobileMenu) {
+        mobileClose.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+        });
+    }
+
+    // Cerrar menú móvil al hacer click en un enlace de sección
+    const mobileLinks = mobileMenu ? mobileMenu.querySelectorAll('.nav-link') : [];
+    mobileLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+        });
+    });
+
+    // Configurar clicks de todos los botones nav-link
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+            const sectionId = link.getAttribute('data-section');
+            if (sectionId && window.navigateTo) {
+                window.navigateTo(sectionId);
+            }
+        });
+    });
+
+    // Configurar modal de configuración
+    const mobileConfigBtn = document.getElementById('mobile-menu-config');
+    const sidebarConfigBtn = document.getElementById('sidebar-config');
+    
+    [mobileConfigBtn, sidebarConfigBtn].forEach(btn => {
+        if (btn) {
+            btn.addEventListener('click', () => {
+                if (window.abrirModalConfiguracion) {
+                    window.abrirModalConfiguracion();
+                }
+                if (mobileMenu) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        }
+    });
+</script>

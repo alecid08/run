@@ -1,0 +1,837 @@
+---
+// src/components/RegistrarSesion.astro
+---
+
+<section id="section-sesiones" class="app-section section-hidden p-4 md:p-8 space-y-6">
+    <div id="sesiones-form-view" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Formulario -->
+        <div class="lg:col-span-2 brutal-card p-6 bg-white">
+            <h2 class="text-2xl font-bold uppercase font-headline border-b-2 border-primary pb-3 mb-6">
+                Registrar Sesión Manual
+            </h2>
+            <form id="form-registrar-sesion" class="space-y-4" onsubmit="event.preventDefault();">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Fecha -->
+                    <div>
+                        <label for="reg-fecha" class="block text-xs font-bold uppercase mb-1">Fecha</label>
+                        <input type="date" id="reg-fecha" name="fecha" required
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline" />
+                    </div>
+                    <!-- Tipo -->
+                    <div>
+                        <label for="reg-tipo" class="block text-xs font-bold uppercase mb-1">Tipo de Sesión</label>
+                        <select id="reg-tipo" name="tipo" required
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline bg-white">
+                            <option value="">Selecciona...</option>
+                            <option value="Recuperación Z2">Recuperación Z2</option>
+                            <option value="Calidad/Umbral">Calidad/Umbral</option>
+                            <option value="Series Z5">Series Z5</option>
+                            <option value="Fondo Largo">Fondo Largo</option>
+                            <option value="Protocolo Tendones">Protocolo Tendones</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Distancia -->
+                    <div>
+                        <label for="reg-distancia" class="block text-xs font-bold uppercase mb-1">Distancia (km)</label>
+                        <input type="number" id="reg-distancia" name="distancia" step="0.1" min="0.01" required
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline"
+                            placeholder="0.0" />
+                    </div>
+                    <!-- Tiempo HH:MM:SS separados -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Tiempo total</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="reg-tiempo-h" name="tiempo_h" min="0" max="23"
+                                placeholder="HH" required
+                                class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline text-center" />
+                            <span class="font-bold">:</span>
+                            <input type="number" id="reg-tiempo-m" name="tiempo_m" min="0" max="59"
+                                placeholder="MM" required
+                                class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline text-center" />
+                            <span class="font-bold">:</span>
+                            <input type="number" id="reg-tiempo-s" name="tiempo_s" min="0" max="59"
+                                placeholder="SS" required
+                                class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline text-center" />
+                        </div>
+                    </div>
+                    <!-- Ritmo (Calculado) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1 text-on-surface-variant">Ritmo Medio (/km)</label>
+                        <div id="reg-ritmo-calc"
+                            class="w-full brutal-border p-2 bg-surface-container font-headline font-bold text-center text-on-surface-variant select-none">
+                            --:--
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- FC Promedio -->
+                    <div>
+                        <label for="reg-fc" class="block text-xs font-bold uppercase mb-1">FC Promedio (bpm)</label>
+                        <input type="number" id="reg-fc" name="fc" min="40" max="220"
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline"
+                            placeholder="Ej: 138" />
+                    </div>
+                    <!-- FC Maxima -->
+                    <div>
+                        <label for="reg-fc-max" class="block text-xs font-bold uppercase mb-1">FC Máxima (bpm)</label>
+                        <input type="number" id="reg-fc-max" name="fc_max" min="40" max="220"
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline"
+                            placeholder="Ej: 165" />
+                    </div>
+                    <!-- Cadencia -->
+                    <div>
+                        <label for="reg-cadencia" class="block text-xs font-bold uppercase mb-1">Cadencia Promedio (spm)</label>
+                        <input type="number" id="reg-cadencia" name="cadencia" min="60" max="240"
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline"
+                            placeholder="Ej: 168" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- RPE -->
+                    <div class="md:col-span-2">
+                        <label for="reg-rpe" class="block text-xs font-bold uppercase mb-1">Esfuerzo (RPE 1-10):
+                            <span id="reg-rpe-val" class="text-secondary font-headline font-black">5 - Algo duro</span>
+                        </label>
+                        <input type="range" id="reg-rpe" name="rpe" min="1" max="10" value="5"
+                            class="w-full h-8 bg-transparent accent-primary cursor-pointer" />
+                    </div>
+                    <!-- Temp -->
+                    <div>
+                        <label for="reg-temp" class="block text-xs font-bold uppercase mb-1">Temperatura ambiente (°C)</label>
+                        <input type="number" id="reg-temp" name="temp" min="-20" max="50" step="0.5" value="28"
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline"
+                            placeholder="Ej: 28" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Humedad -->
+                    <div>
+                        <label for="reg-humedad" class="block text-xs font-bold uppercase mb-1">Humedad (%)</label>
+                        <input type="number" id="reg-humedad" name="humedad" min="0" max="100" value="75"
+                            class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline"
+                            placeholder="Ej: 75" />
+                    </div>
+                </div>
+
+                <!-- Observaciones -->
+                <div>
+                    <label for="reg-observaciones" class="block text-xs font-bold uppercase mb-1">Observaciones</label>
+                    <textarea id="reg-observaciones" name="observaciones" rows="3"
+                        class="w-full brutal-border p-2 focus:ring-0 focus:border-primary font-headline"
+                        placeholder="Describe tus sensaciones, ruta, incidencias..."></textarea>
+                </div>
+
+                <!-- Botones -->
+                <div class="flex justify-end gap-4 pt-4 border-t-2 border-primary">
+                    <button type="button" onclick="navigateTo('dashboard')" class="brutal-button bg-surface-dim px-6 py-3 text-sm">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-save-manual" disabled
+                        class="brutal-button bg-primary text-on-primary hover:bg-secondary hover:text-on-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary disabled:hover:text-on-primary px-8 py-3 text-sm flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-sm">save</span>
+                        <span>Guardar Sesión</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Panel Lateral de Validación e Información -->
+        <div class="space-y-6">
+            <!-- Validación -->
+            <div class="brutal-card p-6 bg-surface-bright">
+                <h3 class="font-headline font-bold text-lg uppercase border-b-2 border-primary pb-2 mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-tertiary">fact_check</span>
+                    <span>Validación</span>
+                </h3>
+                <div id="validation-feedback-box" class="space-y-3">
+                    <div class="flex items-center gap-2 text-amber-500 font-bold">
+                        <span class="material-symbols-outlined font-bold text-lg">info</span>
+                        <span>Esperando datos...</span>
+                    </div>
+                    <p class="text-xs text-on-surface-variant">Introduce los campos obligatorios para activar la validación en tiempo real.</p>
+                </div>
+            </div>
+
+            <!-- Datos del Plan -->
+            <div class="brutal-card p-6 bg-primary-container text-on-primary-container">
+                <h3 class="font-headline font-bold text-lg uppercase border-b-2 border-primary pb-2 mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">analytics</span>
+                    <span>Zonas del Atleta</span>
+                </h3>
+                <div class="space-y-3 text-xs font-semibold leading-relaxed">
+                    <p>Las métricas guardadas se compararán con tus zonas configuradas para tu VDOT actual (<strong id="vdot-indicator">--.-</strong>):</p>
+                    <div class="border-t border-primary/20 pt-2 space-y-3">
+                        <div>
+                            <h4 class="font-bold uppercase tracking-wider mb-1 text-[10px] opacity-75">Zonas de FC (lpm)</h4>
+                            <div id="zonas-fc-container" class="space-y-1">
+                                <!-- Creadas dinámicamente -->
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-bold uppercase tracking-wider mb-1 text-[10px] opacity-75">Zonas de Ritmo (min/km)</h4>
+                            <div id="zonas-ritmo-container" class="space-y-1">
+                                <!-- Creadas dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de Resultados Post-Guardado -->
+    <div id="sesiones-results-view" class="hidden max-w-4xl mx-auto brutal-card p-6 bg-white space-y-6">
+        <div class="flex justify-between items-center border-b-4 border-primary pb-4">
+            <div>
+                <h3 class="font-headline font-black text-3xl uppercase tracking-tighter">Resultados de Cumplimiento</h3>
+                <p class="text-on-surface-variant text-sm mt-1">Comparativa real vs objetivo de la sesión guardada</p>
+            </div>
+            <button onclick="cerrarResultadosManual();" class="brutal-button bg-secondary text-on-secondary px-4 py-2 font-headline font-bold uppercase text-xs">
+                Cerrar y Volver
+            </button>
+        </div>
+
+        <!-- Compliance alert panel (styled red or green depending on warnings) -->
+        <div id="manual-compliance-alert" class="p-4 border-2 flex items-start gap-4">
+            <!-- Dynamic content -->
+        </div>
+
+        <!-- Metric Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse brutal-border">
+                <thead>
+                    <tr class="bg-primary text-on-primary font-headline uppercase text-sm border-b-[3px] border-primary">
+                        <th class="p-3 border-r-2 border-primary">Métrica</th>
+                        <th class="p-3 border-r-2 border-primary">Valor Real</th>
+                        <th class="p-3 border-r-2 border-primary">Valor Objetivo</th>
+                        <th class="p-3">Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="manual-results-table-body" class="font-bold text-sm">
+                    <!-- Dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Zonal HR Distribution Bar -->
+        <div>
+            <h4 class="font-headline font-bold uppercase mb-2 text-sm">Distribución Zonal de Ritmo Cardíaco</h4>
+            <div id="manual-hr-zonal-bar-container" class="relative pt-6 pb-2">
+                <!-- Dynamic pointer and horizontal colored bar -->
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+            <button onclick="cerrarResultadosManual();" class="brutal-button bg-primary text-on-primary px-8 py-3 text-sm">
+                Registrar Otra Sesión
+            </button>
+        </div>
+    </div>
+</section>
+
+<script>
+    import { DB } from '../scripts/db.js';
+    import { ATLETA } from '../scripts/athlete.js';
+    import { cleanPaceString, getPaceMidpoint, paceASeconds, totalSegundosAPace, obtenerRPELabel, calcularZonaHR, mostrarToast } from '../scripts/utils.js';
+
+    function renderZonasSesiones() {
+        const config = DB.getConfig();
+        const vdotIndicator = document.getElementById('vdot-indicator');
+        if (vdotIndicator) {
+            vdotIndicator.textContent = config.vdot_actual.toFixed(1);
+        }
+
+        const fcContainer = document.getElementById('zonas-fc-container');
+        if (fcContainer) {
+            let html = '';
+            const zones = [
+                { name: 'Z1 (Recuperación)', range: `${ATLETA.zonas_hr.z1.min} - ${ATLETA.zonas_hr.z1.max}` },
+                { name: 'Z2 (Base Aeróbica)', range: `${ATLETA.zonas_hr.z2.min} - ${ATLETA.zonas_hr.z2.max}` },
+                { name: 'Z3 (Tempo Aeróbico)', range: `${ATLETA.zonas_hr.z3.min} - ${ATLETA.zonas_hr.z3.max}` },
+                { name: 'Z4 (Umbral Lactato)', range: `${ATLETA.zonas_hr.z4.min} - ${ATLETA.zonas_hr.z4.max}` },
+                { name: 'Z5 (VO2 Máx)', range: `${ATLETA.zonas_hr.z5.min} - ${ATLETA.zonas_hr.z5.max}` }
+            ];
+            zones.forEach(z => {
+                html += `
+                    <div class="flex justify-between">
+                        <span>${z.name}:</span>
+                        <span>${z.range} lpm</span>
+                    </div>
+                `;
+            });
+            fcContainer.innerHTML = html;
+        }
+
+        const ritmoContainer = document.getElementById('zonas-ritmo-container');
+        if (ritmoContainer) {
+            const z2Recal = config.zonas?.zona2_ritmo_recalibrado;
+            let z2Range = `${ATLETA.zonas_pace.z2_real.min} - ${ATLETA.zonas_pace.z2_real.max}`;
+            if (z2Recal) {
+                const secs = paceASeconds(cleanPaceString(z2Recal));
+                if (secs > 0) {
+                    z2Range = `${totalSegundosAPace(secs - 30)} - ${totalSegundosAPace(secs + 30)} (Recalibrado)`;
+                }
+            }
+
+            let html = '';
+            const paces = [
+                { name: 'Z1 (Calentamiento)', range: `${ATLETA.zonas_pace.z1.min} - ${ATLETA.zonas_pace.z1.max}` },
+                { name: 'Z2 Real (Base)', range: z2Range },
+                { name: 'Z3 (Tempo)', range: `${ATLETA.zonas_pace.z3.min} - ${ATLETA.zonas_pace.z3.max}` },
+                { name: 'Umbral Lactato', range: `${ATLETA.zonas_pace.umbral.min} - ${ATLETA.zonas_pace.umbral.max}` },
+                { name: 'Ritmo Maratón', range: `${ATLETA.zonas_pace.maraton.min} - ${ATLETA.zonas_pace.maraton.max}` },
+                { name: 'VO2 Máx (Series)', range: `${ATLETA.zonas_pace.vo2max.min} - ${ATLETA.zonas_pace.vo2max.max}` }
+            ];
+            paces.forEach(p => {
+                html += `
+                    <div class="flex justify-between">
+                        <span>${p.name}:</span>
+                        <span>${p.range} /km</span>
+                    </div>
+                `;
+            });
+            ritmoContainer.innerHTML = html;
+        }
+    }
+
+    function validarCamposSesion(sesion: any) {
+        const errores = [];
+        if (!sesion.fecha) {
+            errores.push("La fecha es obligatoria.");
+        }
+        if (!sesion.tipo) {
+            errores.push("El tipo de sesión es obligatorio.");
+        }
+        const dist = parseFloat(sesion.distancia);
+        if (isNaN(dist) || dist <= 0) {
+            errores.push("La distancia debe ser un número mayor que 0.");
+        }
+
+        if (sesion.esManual) {
+            let h = parseInt(sesion.tiempo_h);
+            let m = parseInt(sesion.tiempo_m);
+            let s = parseInt(sesion.tiempo_s);
+
+            if (isNaN(h) || isNaN(m) || isNaN(s)) {
+                const timeStr = sesion.tiempo || sesion.duracion;
+                if (timeStr) {
+                    const parts = timeStr.split(':');
+                    h = parseInt(parts[0]) || 0;
+                    m = parseInt(parts[1]) || 0;
+                    s = parseInt(parts[2]) || 0;
+                } else {
+                    h = 0; m = 0; s = 0;
+                }
+            }
+            if (h === 0 && m === 0 && s === 0) {
+                errores.push("El tiempo de duración no puede ser cero.");
+            }
+            if (m < 0 || m > 59 || s < 0 || s > 59) {
+                errores.push("Los minutos y segundos deben estar entre 0 y 59.");
+            }
+        } else {
+            if (!sesion.duracion && !sesion.tiempo) {
+                errores.push("La duración de la sesión es obligatoria.");
+            }
+        }
+
+        const fcVal = sesion.fc_media !== undefined ? sesion.fc_media : sesion.fc;
+        if (fcVal !== undefined && fcVal !== '') {
+            const fc = parseInt(fcVal, 10);
+            if (isNaN(fc) || fc < 40 || fc > 220) {
+                errores.push("Frecuencia Cardíaca Promedio debe estar entre 40 y 220 bpm.");
+            }
+        }
+
+        if (sesion.fc_max !== undefined && sesion.fc_max !== '') {
+            const fcMax = parseInt(sesion.fc_max, 10);
+            if (isNaN(fcMax) || fcMax < 40 || fcMax > 250) {
+                errores.push("Frecuencia Cardíaca Máxima debe estar entre 40 y 250 bpm.");
+            }
+            if (fcVal && fcMax < parseInt(fcVal)) {
+                errores.push("La FC Máxima no puede ser menor que la FC Promedio.");
+            }
+        }
+
+        if (sesion.cadencia !== undefined && sesion.cadencia !== '') {
+            const cad = parseInt(sesion.cadencia, 10);
+            if (isNaN(cad) || cad < 60 || cad > 240) {
+                errores.push("La cadencia debe estar entre 60 y 240 spm.");
+            }
+        }
+
+        return errores;
+    }
+
+    function validarSesion(sesion: any) {
+        const alertas = [];
+        const fcVal = sesion.fc_media !== undefined ? sesion.fc_media : sesion.fc;
+
+        if (sesion.tipo === 'Recuperación Z2' && fcVal && fcVal > 145) {
+            alertas.push({
+                tipo: 'error',
+                msg: `FC promedio (${fcVal} bpm) superó el cap de 145 bpm. ¡Zona 2 violada!`
+            });
+        }
+
+        const objetivo_cadencia = 165;
+        if (sesion.cadencia && sesion.cadencia < objetivo_cadencia) {
+            alertas.push({
+                tipo: 'warning',
+                msg: `Cadencia promedio (${sesion.cadencia} spm) por debajo del objetivo de ${objetivo_cadencia} spm.`
+            });
+        }
+
+        if (sesion.tipo === 'Recuperación Z2') {
+            const ritmoSeg = paceASeconds(cleanPaceString(sesion.ritmo));
+            const config = DB.getConfig();
+            const z2Recal = config.zonas?.zona2_ritmo_recalibrado;
+            
+            let minLimit = paceASeconds("8:30");
+            let maxLimit = paceASeconds("9:30");
+            let rangeLabel = "8:30-9:30";
+            
+            if (z2Recal) {
+                const secs = paceASeconds(cleanPaceString(z2Recal));
+                if (secs > 0) {
+                    minLimit = secs - 30;
+                    maxLimit = secs + 30;
+                    rangeLabel = `${totalSegundosAPace(minLimit)}-${totalSegundosAPace(maxLimit)}`;
+                }
+            }
+
+            if (ritmoSeg < minLimit || ritmoSeg > maxLimit) {
+                alertas.push({
+                    tipo: 'warning',
+                    msg: `Ritmo promedio (${sesion.ritmo} min/km) fuera del rango de Recuperación Z2 (${rangeLabel} min/km).`
+                });
+            }
+        } else if (sesion.tipo === 'Calidad/Umbral') {
+            const ritmoSeg = paceASeconds(cleanPaceString(sesion.ritmo));
+            if (ritmoSeg < paceASeconds("4:45") || ritmoSeg > paceASeconds("5:00")) {
+                alertas.push({
+                    tipo: 'warning',
+                    msg: `Ritmo promedio (${sesion.ritmo} min/km) fuera del rango de Umbral de Lactato (4:45-5:00 min/km).`
+                });
+            }
+        } else if (sesion.tipo === 'Series Z5') {
+            const ritmoSeg = paceASeconds(cleanPaceString(sesion.ritmo));
+            if (ritmoSeg < paceASeconds("3:45") || ritmoSeg > paceASeconds("4:05")) {
+                alertas.push({
+                    tipo: 'warning',
+                    msg: `Ritmo promedio (${sesion.ritmo} min/km) fuera del rango de Series VO2 Máx (3:45-4:05 min/km).`
+                });
+            }
+        }
+
+        return alertas;
+    }
+
+    function actualizarFeedbackValidacion() {
+        const hEl = document.getElementById('reg-tiempo-h') as HTMLInputElement;
+        const mEl = document.getElementById('reg-tiempo-m') as HTMLInputElement;
+        const sEl = document.getElementById('reg-tiempo-s') as HTMLInputElement;
+
+        const h = hEl ? hEl.value : '';
+        const m = mEl ? mEl.value : '';
+        const s = sEl ? sEl.value : '';
+
+        const fechaEl = document.getElementById('reg-fecha') as HTMLInputElement;
+        const tipoEl = document.getElementById('reg-tipo') as HTMLSelectElement;
+        const distEl = document.getElementById('reg-distancia') as HTMLInputElement;
+        const fcEl = document.getElementById('reg-fc') as HTMLInputElement;
+        const fcMaxEl = document.getElementById('reg-fc-max') as HTMLInputElement;
+        const cadEl = document.getElementById('reg-cadencia') as HTMLInputElement;
+
+        const sesion = {
+            esManual: true,
+            fecha: fechaEl ? fechaEl.value : '',
+            tipo: tipoEl ? tipoEl.value : '',
+            distancia: distEl ? distEl.value : '',
+            tiempo_h: h,
+            tiempo_m: m,
+            tiempo_s: s,
+            fc_media: fcEl ? fcEl.value : '',
+            fc_max: fcMaxEl ? fcMaxEl.value : '',
+            cadencia: cadEl ? cadEl.value : ''
+        };
+
+        const errores = validarCamposSesion(sesion);
+        const feedbackBox = document.getElementById('validation-feedback-box');
+        const btnSave = document.getElementById('btn-save-manual');
+
+        const hasStarted = sesion.fecha || sesion.tipo || sesion.distancia || h || m || s || sesion.fc_media || sesion.fc_max || sesion.cadencia;
+
+        if (!feedbackBox || !btnSave) return;
+
+        if (!hasStarted) {
+            feedbackBox.innerHTML = `
+                <div class="flex items-center gap-2 text-amber-500 font-bold">
+                    <span class="material-symbols-outlined font-bold text-lg">info</span>
+                    <span>Esperando datos...</span>
+                </div>
+                <p class="text-xs text-on-surface-variant">Introduce los campos obligatorios para activar la validación en tiempo real.</p>
+            `;
+            btnSave.setAttribute('disabled', 'true');
+            return;
+        }
+
+        if (errores.length === 0) {
+            feedbackBox.innerHTML = `
+                <div class="flex items-center gap-2 text-emerald-600 font-bold">
+                    <span class="material-symbols-outlined font-bold text-lg">check_circle</span>
+                    <span>Formulario Válido</span>
+                </div>
+                <p class="text-xs text-emerald-700 font-semibold">Todos los campos son válidos. ¡Listo para registrar!</p>
+            `;
+            btnSave.removeAttribute('disabled');
+        } else {
+            let listHtml = '<ul class="list-disc pl-4 space-y-1 text-xs text-red-600 font-semibold">';
+            errores.forEach(err => {
+                listHtml += `<li>${err}</li>`;
+            });
+            listHtml += '</ul>';
+
+            feedbackBox.innerHTML = `
+                <div class="flex items-center gap-2 text-red-600 font-bold">
+                    <span class="material-symbols-outlined font-bold text-lg">cancel</span>
+                    <span>Datos Inválidos</span>
+                </div>
+                ${listHtml}
+            `;
+            btnSave.setAttribute('disabled', 'true');
+        }
+    }
+
+    function calcularRitmoManual() {
+        const distEl = document.getElementById('reg-distancia') as HTMLInputElement;
+        const hEl = document.getElementById('reg-tiempo-h') as HTMLInputElement;
+        const mEl = document.getElementById('reg-tiempo-m') as HTMLInputElement;
+        const sEl = document.getElementById('reg-tiempo-s') as HTMLInputElement;
+        const ritmoDiv = document.getElementById('reg-ritmo-calc');
+
+        if (!distEl || !ritmoDiv) return;
+
+        const distVal = parseFloat(distEl.value);
+        const h = hEl ? (parseInt(hEl.value) || 0) : 0;
+        const m = mEl ? (parseInt(mEl.value) || 0) : 0;
+        const s = sEl ? (parseInt(sEl.value) || 0) : 0;
+
+        if (isNaN(distVal) || distVal <= 0 || (h === 0 && m === 0 && s === 0)) {
+            ritmoDiv.textContent = '--:--';
+            return;
+        }
+
+        const totalSecs = (h * 3600) + (m * 60) + s;
+        const paceSecsPerKm = totalSecs / distVal;
+        ritmoDiv.textContent = totalSegundosAPace(paceSecsPerKm);
+    }
+
+    function guardarSesionManual() {
+        const fechaEl = document.getElementById('reg-fecha') as HTMLInputElement;
+        const tipoEl = document.getElementById('reg-tipo') as HTMLSelectElement;
+        const distEl = document.getElementById('reg-distancia') as HTMLInputElement;
+        const hEl = document.getElementById('reg-tiempo-h') as HTMLInputElement;
+        const mEl = document.getElementById('reg-tiempo-m') as HTMLInputElement;
+        const sEl = document.getElementById('reg-tiempo-s') as HTMLInputElement;
+        const fcEl = document.getElementById('reg-fc') as HTMLInputElement;
+        const fcMaxEl = document.getElementById('reg-fc-max') as HTMLInputElement;
+        const cadEl = document.getElementById('reg-cadencia') as HTMLInputElement;
+        const rpeEl = document.getElementById('reg-rpe') as HTMLInputElement;
+        const tempEl = document.getElementById('reg-temp') as HTMLInputElement;
+        const humedadEl = document.getElementById('reg-humedad') as HTMLInputElement;
+        const obsEl = document.getElementById('reg-observaciones') as HTMLTextAreaElement;
+
+        const fecha = fechaEl ? fechaEl.value : '';
+        const tipo = tipoEl ? tipoEl.value : '';
+        const distancia = distEl ? parseFloat(distEl.value) : 0;
+
+        const h = hEl ? (parseInt(hEl.value) || 0) : 0;
+        const m = mEl ? (parseInt(mEl.value) || 0) : 0;
+        const s = sEl ? (parseInt(sEl.value) || 0) : 0;
+        const totalSecs = (h * 3600) + (m * 60) + s;
+
+        const tiempoStr = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+
+        const fc = fcEl ? fcEl.value : '';
+        const fcMax = fcMaxEl ? fcMaxEl.value : '';
+        const cadencia = cadEl ? cadEl.value : '';
+        const rpe = rpeEl ? rpeEl.value : '';
+        const temp = tempEl ? tempEl.value : '';
+        const humedad = humedadEl ? humedadEl.value : '';
+        const observaciones = obsEl ? obsEl.value : '';
+
+        const ritmoDiv = document.getElementById('reg-ritmo-calc');
+        const ritmo = (ritmoDiv && ritmoDiv.textContent !== '--:--') ? ritmoDiv.textContent : '0:00';
+
+        const sesion = {
+            esManual: true,
+            fecha: fecha,
+            tipo: tipo,
+            distancia: distancia,
+            tiempo: tiempoStr,
+            duracion: tiempoStr,
+            tiempo_seg: totalSecs,
+            tiempo_h: h,
+            tiempo_m: m,
+            tiempo_s: s,
+            ritmo: ritmo,
+            fc: fc ? parseInt(fc, 10) : undefined,
+            fc_media: fc ? parseInt(fc, 10) : undefined,
+            fc_max: fcMax ? parseInt(fcMax, 10) : undefined,
+            cadencia: cadencia ? parseInt(cadencia, 10) : undefined,
+            rpe: rpe ? parseInt(rpe, 10) : undefined,
+            temp: temp ? parseFloat(temp) : undefined,
+            humedad: humedad ? parseInt(humedad, 10) : undefined,
+            observaciones: observaciones,
+            estado: true
+        };
+
+        const erroresCampos = validarCamposSesion(sesion);
+        if (erroresCampos.length > 0) {
+            mostrarToast('Error al guardar: Datos de sesión inválidos', 'error');
+            return;
+        }
+
+        DB.saveSesion(sesion);
+        mostrarToast('Sesión guardada en tu diario de entrenamiento', 'success');
+
+        mostrarResultadosPostGuardado(sesion);
+    }
+
+    function cerrarResultadosManual() {
+        const resultsView = document.getElementById('sesiones-results-view');
+        const formView = document.getElementById('sesiones-form-view');
+        const form = document.getElementById('form-registrar-sesion') as HTMLFormElement;
+        const ritmoDiv = document.getElementById('reg-ritmo-calc');
+        const rpeVal = document.getElementById('reg-rpe-val');
+        const fechaEl = document.getElementById('reg-fecha') as HTMLInputElement;
+
+        if (resultsView) resultsView.classList.add('hidden');
+        if (formView) formView.classList.remove('hidden');
+        if (form) form.reset();
+        if (ritmoDiv) ritmoDiv.textContent = '--:--';
+        if (rpeVal) rpeVal.textContent = '5 - Algo duro';
+        if (fechaEl) fechaEl.value = new Date().toISOString().split('T')[0];
+
+        actualizarFeedbackValidacion();
+        (window as any).navigateTo('dashboard');
+    }
+
+    function mostrarResultadosPostGuardado(sesion: any) {
+        const formView = document.getElementById('sesiones-form-view');
+        const resultsView = document.getElementById('sesiones-results-view');
+        if (formView) formView.classList.add('hidden');
+        if (resultsView) resultsView.classList.remove('hidden');
+
+        const alertas = validarSesion(sesion);
+        const alertPanel = document.getElementById('manual-compliance-alert');
+
+        if (!alertPanel) return;
+
+        if (alertas.length > 0) {
+            alertPanel.className = "p-4 border-2 border-primary bg-red-50 text-red-900 flex items-start gap-4 brutal-shadow";
+            let warningsHtml = '<div class="space-y-1"><h4 class="font-headline font-bold text-sm uppercase">Alertas de Incumplimiento</h4><ul class="list-disc pl-4 text-xs font-semibold space-y-0.5">';
+            alertas.forEach(a => {
+                warningsHtml += `<li>${a.msg}</li>`;
+            });
+            warningsHtml += '</ul></div>';
+            alertPanel.innerHTML = `
+                <span class="material-symbols-outlined text-red-600 text-3xl font-bold">warning</span>
+                ${warningsHtml}
+            `;
+        } else {
+            alertPanel.className = "p-4 border-2 border-primary bg-emerald-50 text-emerald-950 flex items-start gap-4 brutal-shadow";
+            alertPanel.innerHTML = `
+                <span class="material-symbols-outlined text-emerald-600 text-3xl font-bold">check_circle</span>
+                <div class="space-y-1">
+                    <h4 class="font-headline font-bold text-sm uppercase">Sesión Cumplida</h4>
+                    <p class="text-xs font-semibold">¡Excelente! Has cumplido todas las métricas objetivo del plan de entrenamiento.</p>
+                </div>
+            `;
+        }
+
+        const tableBody = document.getElementById('manual-results-table-body');
+        if (!tableBody) return;
+
+        let targetFC = "N/A";
+        let statusFC = "✓";
+        if (sesion.tipo === 'Recuperación Z2') {
+            targetFC = "< 145 bpm";
+            statusFC = (sesion.fc_media && sesion.fc_media > 145) ? "✗" : "✓";
+        } else if (sesion.tipo === 'Calidad/Umbral') {
+            targetFC = "145-186 bpm";
+            statusFC = (sesion.fc_media && (sesion.fc_media < 145 || sesion.fc_media > 186)) ? "⚠" : "✓";
+        } else if (sesion.tipo === 'Series Z5') {
+            targetFC = "186-207 bpm";
+            statusFC = (sesion.fc_media && (sesion.fc_media < 186 || sesion.fc_media > 207)) ? "⚠" : "✓";
+        }
+
+        let targetCadencia = ">= 165 spm";
+        let statusCadencia = "✓";
+        if (sesion.cadencia && sesion.cadencia < 165) {
+            statusCadencia = "⚠";
+        }
+
+        let targetRitmo = "N/A";
+        let statusRitmo = "✓";
+        if (sesion.tipo === 'Recuperación Z2') {
+            targetRitmo = "8:30-9:30 /km";
+            const ritmoSeg = paceASeconds(sesion.ritmo);
+            if (ritmoSeg < paceASeconds("8:30") || ritmoSeg > paceASeconds("9:30")) statusRitmo = "⚠";
+        } else if (sesion.tipo === 'Calidad/Umbral') {
+            targetRitmo = "4:45-5:00 /km";
+            const ritmoSeg = paceASeconds(sesion.ritmo);
+            if (ritmoSeg < paceASeconds("4:45") || ritmoSeg > paceASeconds("5:00")) statusRitmo = "⚠";
+        } else if (sesion.tipo === 'Series Z5') {
+            targetRitmo = "3:45-4:05 /km";
+            const ritmoSeg = paceASeconds(sesion.ritmo);
+            if (ritmoSeg < paceASeconds("3:45") || ritmoSeg > paceASeconds("4:05")) statusRitmo = "⚠";
+        }
+
+        const getStatusBadge = (status: string) => {
+            if (status === "✓") return '<span class="px-2 py-0.5 brutal-border bg-emerald-300 text-black text-xs font-black">✓ OK</span>';
+            if (status === "⚠") return '<span class="px-2 py-0.5 brutal-border bg-amber-300 text-black text-xs font-black">⚠ ADVERTENCIA</span>';
+            return '<span class="px-2 py-0.5 brutal-border bg-red-400 text-black text-xs font-black">✗ INCUMPLIDO</span>';
+        };
+
+        tableBody.innerHTML = `
+            <tr class="border-b border-primary hover:bg-surface-container transition-colors">
+                <td class="p-3 border-r-2 border-primary">Distancia</td>
+                <td class="p-3 border-r-2 border-primary">${sesion.distancia} km</td>
+                <td class="p-3 border-r-2 border-primary">-</td>
+                <td class="p-3">${getStatusBadge("✓")}</td>
+            </tr>
+            <tr class="border-b border-primary hover:bg-surface-container transition-colors">
+                <td class="p-3 border-r-2 border-primary">Tiempo</td>
+                <td class="p-3 border-r-2 border-primary">${sesion.duracion}</td>
+                <td class="p-3 border-r-2 border-primary">-</td>
+                <td class="p-3">${getStatusBadge("✓")}</td>
+            </tr>
+            <tr class="border-b border-primary hover:bg-surface-container transition-colors">
+                <td class="p-3 border-r-2 border-primary">Ritmo Promedio</td>
+                <td class="p-3 border-r-2 border-primary">${sesion.ritmo} /km</td>
+                <td class="p-3 border-r-2 border-primary">${targetRitmo}</td>
+                <td class="p-3">${getStatusBadge(statusRitmo)}</td>
+            </tr>
+            <tr class="border-b border-primary hover:bg-surface-container transition-colors">
+                <td class="p-3 border-r-2 border-primary">Frecuencia Cardíaca</td>
+                <td class="p-3 border-r-2 border-primary">${sesion.fc_media ? sesion.fc_media + ' bpm' : 'N/A'}</td>
+                <td class="p-3 border-r-2 border-primary">${targetFC}</td>
+                <td class="p-3">${getStatusBadge(sesion.fc_media ? statusFC : "✓")}</td>
+            </tr>
+            <tr class="border-b border-primary hover:bg-surface-container transition-colors">
+                <td class="p-3 border-r-2 border-primary">Cadencia Promedio</td>
+                <td class="p-3 border-r-2 border-primary">${sesion.cadencia ? sesion.cadencia + ' spm' : 'N/A'}</td>
+                <td class="p-3 border-r-2 border-primary">${targetCadencia}</td>
+                <td class="p-3">${getStatusBadge(sesion.cadencia ? statusCadencia : "✓")}</td>
+            </tr>
+            <tr class="hover:bg-surface-container transition-colors">
+                <td class="p-3 border-r-2 border-primary">RPE (Esfuerzo)</td>
+                <td class="p-3 border-r-2 border-primary">${sesion.rpe ? sesion.rpe + ' / 10' : 'N/A'}</td>
+                <td class="p-3 border-r-2 border-primary">-</td>
+                <td class="p-3">${getStatusBadge("✓")}</td>
+            </tr>
+        `;
+
+        const zonalContainer = document.getElementById('manual-hr-zonal-bar-container');
+        if (!zonalContainer) return;
+
+        const hr = sesion.fc_media || 0;
+        const minHr = 60;
+        const maxHr = 207;
+        const hrRange = maxHr - minHr;
+
+        let percent = 0;
+        if (hr > minHr) {
+            percent = Math.min(100, Math.max(0, ((hr - minHr) / hrRange) * 100));
+        }
+
+        zonalContainer.innerHTML = `
+            ${hr ? `
+            <div class="absolute top-0 transform -translate-x-1/2 flex flex-col items-center" style="left: ${percent}%;">
+                <span class="text-[10px] font-black bg-primary text-on-primary px-1.5 py-0.5 brutal-border whitespace-nowrap">${hr} bpm</span>
+                <span class="material-symbols-outlined text-primary text-sm -mt-0.5">arrow_drop_down</span>
+            </div>
+            ` : ''}
+            
+            <div class="w-full h-8 brutal-border flex text-[10px] font-bold text-black uppercase overflow-hidden mt-6">
+                <div class="h-full flex items-center justify-center bg-[#e8e3da]" style="width: 30%;">Z1</div>
+                <div class="h-full flex items-center justify-center bg-[#ffcc00]" style="width: 20%;">Z2</div>
+                <div class="h-full flex items-center justify-center bg-[#0055ff] text-white" style="width: 20%;">Z3</div>
+                <div class="h-full flex items-center justify-center bg-[#e63b2e] text-white" style="width: 15%;">Z4</div>
+                <div class="h-full flex items-center justify-center bg-[#cc0000] text-white" style="width: 15%;">Z5</div>
+            </div>
+            <div class="flex justify-between text-[9px] font-bold text-on-surface-variant mt-1.5">
+                <span>60 bpm</span>
+                <span>124 bpm</span>
+                <span>145 bpm</span>
+                <span>165 bpm</span>
+                <span>186 bpm</span>
+                <span>207 bpm</span>
+            </div>
+        `;
+    }
+
+    // Bind event listeners to input elements on mount
+    function setupFormListeners() {
+        const form = document.getElementById('form-registrar-sesion');
+        if (!form) return;
+
+        // Reset default date to today
+        const fechaEl = document.getElementById('reg-fecha') as HTMLInputElement;
+        if (fechaEl && !fechaEl.value) {
+            fechaEl.value = new Date().toISOString().split('T')[0];
+        }
+
+        // RPE Range Label
+        const regRpe = document.getElementById('reg-rpe') as HTMLInputElement;
+        const regRpeVal = document.getElementById('reg-rpe-val');
+        if (regRpe && regRpeVal) {
+            regRpe.addEventListener('input', () => {
+                regRpeVal.textContent = obtenerRPELabel(parseInt(regRpe.value));
+            });
+        }
+
+        // Form fields change validation
+        form.addEventListener('input', (e) => {
+            const target = e.target as HTMLElement;
+            if (target && (target.id === 'reg-distancia' || target.id.startsWith('reg-tiempo-'))) {
+                calcularRitmoManual();
+            }
+            actualizarFeedbackValidacion();
+        });
+
+        form.addEventListener('change', (e) => {
+            const target = e.target as HTMLElement;
+            if (target && (target.id === 'reg-distancia' || target.id.startsWith('reg-tiempo-'))) {
+                calcularRitmoManual();
+            }
+            actualizarFeedbackValidacion();
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            guardarSesionManual();
+        });
+
+        renderZonasSesiones();
+        actualizarFeedbackValidacion();
+    }
+
+    if (typeof window !== 'undefined') {
+        (window as any).renderZonasSesiones = renderZonasSesiones;
+        (window as any).guardarSesionManual = guardarSesionManual;
+        (window as any).cerrarResultadosManual = cerrarResultadosManual;
+
+        // Run setup when page is loaded / navigated
+        (window as any).setupRegistrarSesion = setupFormListeners;
+    }
+</script>

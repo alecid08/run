@@ -1,0 +1,785 @@
+---
+// src/components/Plan.astro
+---
+
+<section id="section-plan" class="app-section section-hidden p-4 md:p-8">
+    <!-- Header Welcome Card -->
+    <div class="brutal-card p-6 mb-6 bg-surface-bright flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-3xl font-bold uppercase font-headline">Plan de Entrenamiento</h2>
+            <p class="text-on-surface-variant mt-1">Planificación macro de 24 semanas y control de sesiones.</p>
+        </div>
+        <div class="flex gap-2">
+            <!-- Internal Tabs Navigation -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="switchPlanTab('macro')" id="btn-tab-macro" class="plan-tab-btn brutal-button bg-surface hover:bg-primary-container px-4 py-2 text-sm tab-active">
+                    Vista Macro
+                </button>
+                <button onclick="switchPlanTab('actual')" id="btn-tab-actual" class="plan-tab-btn brutal-button bg-surface hover:bg-primary-container px-4 py-2 text-sm">
+                    Semana Actual
+                </button>
+                <button onclick="switchPlanTab('fase')" id="btn-tab-fase" class="plan-tab-btn brutal-button bg-surface hover:bg-primary-container px-4 py-2 text-sm">
+                    Por Fase
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 1: Vista Macro -->
+    <div id="plan-tab-content-macro" class="plan-tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 24-week Grid -->
+            <div class="lg:col-span-2 brutal-card bg-surface-bright p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <h3 class="text-xl font-bold uppercase font-headline flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">calendar_view_week</span>
+                        <span>Macrociclo (24 Semanas)</span>
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5 text-[9px] font-bold uppercase">
+                        <span class="px-2 py-0.5 brutal-border bg-surface-variant">Adaptativa (1-4)</span>
+                        <span class="px-2 py-0.5 brutal-border bg-tertiary-container">Acumulación (5-14)</span>
+                        <span class="px-2 py-0.5 brutal-border bg-primary-container">Transformación (15-22)</span>
+                        <span class="px-2 py-0.5 brutal-border bg-secondary-container">Realización (Taper) (23-24)</span>
+                    </div>
+                </div>
+                <!-- Grid of weeks -->
+                <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3" id="macro-weeks-grid">
+                    <!-- Dynamic Weeks -->
+                </div>
+            </div>
+
+            <!-- Week Detail Side Panel -->
+            <div class="brutal-card bg-surface-bright p-6 flex flex-col" id="macro-week-detail-panel">
+                <!-- Dynamic details based on clicked week -->
+                <div class="text-center py-8 text-on-surface-variant font-semibold my-auto">
+                    <span class="material-symbols-outlined text-4xl mb-2">touch_app</span>
+                    <p>Haz click en una semana para ver el detalle de sus sesiones.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 2: Semana Actual -->
+    <div id="plan-tab-content-actual" class="plan-tab-content hidden">
+        <div class="brutal-card bg-surface-bright p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold uppercase font-headline flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">today</span>
+                    <span id="actual-week-title">Semana Actual (Semana -)</span>
+                </h3>
+                <span id="actual-week-badge" class="px-3 py-1 brutal-border text-xs font-bold uppercase bg-primary-container">
+                    Fase -
+                </span>
+            </div>
+
+            <!-- 7 Days Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4" id="actual-week-days-grid">
+                <!-- Dynamic 7 Day Cards -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: Por Fase -->
+    <div id="plan-tab-content-fase" class="plan-tab-content hidden">
+        <div class="brutal-card bg-surface-bright p-6 overflow-hidden">
+            <h3 class="text-xl font-bold uppercase font-headline mb-6 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">view_carousel</span>
+                <span>Resumen de Fases del Macrociclo</span>
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left brutal-border border-collapse bg-white">
+                    <thead>
+                        <tr class="bg-primary text-on-primary font-headline font-bold uppercase border-b-[3px] border-primary">
+                            <th class="p-4 border-r-2 border-primary">Fase</th>
+                            <th class="p-4 border-r-2 border-primary">Duración</th>
+                            <th class="p-4 border-r-2 border-primary">Objetivo</th>
+                            <th class="p-4 border-r-2 border-primary">Volumen Pico</th>
+                            <th class="p-4">Checkpoint</th>
+                        </tr>
+                    </thead>
+                    <tbody class="font-semibold text-sm">
+                        <tr class="border-b-2 border-primary hover:bg-surface-container transition-colors">
+                            <td class="p-4 border-r-2 border-primary bg-surface-variant text-primary font-bold uppercase">
+                                Adaptativa
+                            </td>
+                            <td class="p-4 border-r-2 border-primary">Sem 1-4</td>
+                            <td class="p-4 border-r-2 border-primary">Base aeróbica + recalibración</td>
+                            <td class="p-4 border-r-2 border-primary">55 km</td>
+                            <td class="p-4">
+                                <div class="flex items-center gap-2 text-secondary font-bold">
+                                    <span class="material-symbols-outlined text-sm">flag</span>
+                                    <span>5K Sub 22:30</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b-2 border-primary hover:bg-surface-container transition-colors">
+                            <td class="p-4 border-r-2 border-primary bg-tertiary-container text-primary font-bold uppercase">
+                                Acumulación
+                            </td>
+                            <td class="p-4 border-r-2 border-primary">Sem 5-14</td>
+                            <td class="p-4 border-r-2 border-primary">Eficiencia aeróbica</td>
+                            <td class="p-4 border-r-2 border-primary">70 km</td>
+                            <td class="p-4">
+                                <div class="flex items-center gap-2 text-secondary font-bold">
+                                    <span class="material-symbols-outlined text-sm">flag</span>
+                                    <span>10K Sub 42:00</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b-2 border-primary hover:bg-surface-container transition-colors">
+                            <td class="p-4 border-r-2 border-primary bg-primary-container text-primary font-bold uppercase">
+                                Transformación
+                            </td>
+                            <td class="p-4 border-r-2 border-primary">Sem 15-22</td>
+                            <td class="p-4 border-r-2 border-primary">Potencia aeróbica + ritmo maratón</td>
+                            <td class="p-4 border-r-2 border-primary">80 km</td>
+                            <td class="p-4">
+                                <div class="flex items-center gap-2 text-secondary font-bold">
+                                    <span class="material-symbols-outlined text-sm">flag</span>
+                                    <span>Medio Sub 1:24</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-surface-container transition-colors">
+                            <td class="p-4 border-r-2 border-primary bg-secondary-container text-primary font-bold uppercase">
+                                Realización
+                            </td>
+                            <td class="p-4 border-r-2 border-primary">Sem 23-24</td>
+                            <td class="p-4 border-r-2 border-primary">Tapering + pico de forma</td>
+                            <td class="p-4 border-r-2 border-primary">45 km (Taper)</td>
+                            <td class="p-4">
+                                <div class="flex items-center gap-2 text-secondary font-bold">
+                                    <span class="material-symbols-outlined text-sm">flag</span>
+                                    <span>MARABANA</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    import { DB } from '../scripts/db.js';
+    import { ATLETA, PLAN_ADAPTATIVO, getSessionsForWeek } from '../scripts/athlete.js';
+    import { cleanPaceString, getPaceMidpoint, adjustPace, paceASeconds, totalSegundosAPace, mostrarToast } from '../scripts/utils.js';
+
+    let activePlanTab = 'macro';
+
+    function switchPlanTab(tabName: string) {
+        activePlanTab = tabName;
+
+        document.querySelectorAll('.plan-tab-content').forEach(el => {
+            el.classList.add('hidden');
+        });
+        const selectedContent = document.getElementById('plan-tab-content-' + tabName);
+        if (selectedContent) {
+            selectedContent.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.plan-tab-btn').forEach(btn => {
+            btn.classList.remove('tab-active');
+        });
+        const activeBtn = document.getElementById('btn-tab-' + tabName);
+        if (activeBtn) {
+            activeBtn.classList.add('tab-active');
+        }
+
+        if (tabName === 'macro') {
+            renderMacroTimeline();
+        } else if (tabName === 'actual') {
+            renderSemanaActual();
+        }
+    }
+
+    function renderPlanSection() {
+        switchPlanTab(activePlanTab);
+    }
+
+    function getPrescribedPaceForDate(dateStr: string) {
+        const planSemanas = JSON.parse(localStorage.getItem('plan_semanas') || '[]');
+        const week = planSemanas.find((w: any) => dateStr >= w.fecha_inicio && dateStr <= w.fecha_fin);
+        if (!week) return null;
+
+        const d = new Date(dateStr + 'T12:00:00');
+        const dayName = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'][d.getDay()];
+
+        const sPrescribed = week.sesiones.find((s: any) => s.dia === dayName);
+        return sPrescribed ? sPrescribed.pace_objetivo : null;
+    }
+
+    function getSessionsForWeekWithAdjustments(weekNumber: number) {
+        const semanasAjustadas = JSON.parse(localStorage.getItem('semanas_ajustadas') || '{}');
+        if (semanasAjustadas[weekNumber]) {
+            const weekData = semanasAjustadas[weekNumber];
+            const res: any = {};
+            weekData.sesiones.forEach((s: any) => {
+                res[s.dia] = s;
+            });
+            return { sessions: res, adjusted: true };
+        }
+
+        const planSemanas = JSON.parse(localStorage.getItem('plan_semanas') || '[]');
+        const weekData = planSemanas.find((w: any) => w.semana_num === weekNumber);
+        if (weekData) {
+            const res: any = {};
+            weekData.sesiones.forEach((s: any) => {
+                res[s.dia] = s;
+            });
+            return { sessions: res, adjusted: false };
+        }
+
+        return { sessions: getSessionsForWeek(weekNumber), adjusted: false };
+    }
+
+    function mostrarBadgeZonasActualizadas() {
+        const badge = document.createElement('div');
+        badge.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-[#22c55e] text-white px-4 py-2 brutal-border brutal-shadow font-headline font-bold text-xs uppercase transition-all duration-500 opacity-100';
+        badge.textContent = 'Zonas actualizadas';
+        document.body.appendChild(badge);
+
+        setTimeout(() => {
+            badge.style.opacity = '0';
+            setTimeout(() => badge.remove(), 1000);
+        }, 5000);
+    }
+
+    function recalibrarZonas() {
+        const sesiones = DB.getSesiones();
+        const validSesiones = sesiones.filter((s: any) => {
+            const hr = s.fc || s.fc_media;
+            const ritmo = s.ritmo;
+            return hr && ritmo;
+        });
+
+        const last6 = validSesiones.slice(0, 6);
+
+        const z2Sesiones = last6.filter((s: any) => {
+            const tipo = (s.tipo || '').toLowerCase();
+            const zona = (s.zona || '').toLowerCase();
+            return tipo.includes('z2') || tipo.includes('zona 2') || zona === 'z2';
+        });
+
+        let totalSeconds = 0;
+        let count = 0;
+        z2Sesiones.forEach((s: any) => {
+            const hr = s.fc || s.fc_media;
+            if (hr && hr <= 145) {
+                const paceSecs = paceASeconds(cleanPaceString(s.ritmo));
+                if (paceSecs > 0) {
+                    totalSeconds += paceSecs;
+                    count++;
+                }
+            }
+        });
+
+        let updated = false;
+        if (count > 0) {
+            const avgPaceSecs = totalSeconds / count;
+            let config = DB.getConfig();
+            if (!config.zonas) {
+                config.zonas = { ...ATLETA.zonas_hr };
+            }
+            if (!config.zonas.zona2_ritmo) {
+                config.zonas.zona2_ritmo = "9:00";
+            }
+
+            const prescribedPaceStr = config.zonas.zona2_ritmo;
+            const currentPaceSecs = getPaceMidpoint(prescribedPaceStr);
+
+            const diffPct = Math.abs(avgPaceSecs - currentPaceSecs) / currentPaceSecs;
+
+            if (diffPct > 0.05) {
+                const newPaceStr = totalSegundosAPace(avgPaceSecs);
+                config.zonas.zona2_ritmo_recalibrado = newPaceStr;
+                localStorage.setItem('config_atleta', JSON.stringify(config));
+                updated = true;
+            }
+        }
+
+        localStorage.setItem('ultima_recalibracion', Date.now().toString());
+
+        if (updated) {
+            mostrarBadgeZonasActualizadas();
+            if (typeof (window as any).renderZonasSesiones === 'function') {
+                (window as any).renderZonasSesiones();
+            }
+        }
+
+        ajustarProximasSemanas();
+    }
+
+    function ajustarProximasSemanas() {
+        const planSemanas = JSON.parse(localStorage.getItem('plan_semanas') || '[]');
+        const hoyStr = new Date().toISOString().split('T')[0];
+        let semanaActualIndex = 1;
+        const currentWeek = planSemanas.find((w: any) => hoyStr >= w.fecha_inicio && hoyStr <= w.fecha_fin);
+        if (currentWeek) {
+            semanaActualIndex = currentWeek.semana_num;
+        } else {
+            const config = DB.getConfig();
+            semanaActualIndex = config.semana_actual || ATLETA.semana_actual || 1;
+        }
+
+        const sesiones = DB.getSesiones();
+        let totalDiff = 0;
+        let count = 0;
+
+        for (let s of sesiones) {
+            if (!s.ritmo || !s.fecha) continue;
+            const realSecs = paceASeconds(cleanPaceString(s.ritmo));
+            if (realSecs <= 0) continue;
+
+            const prescribedPace = getPrescribedPaceForDate(s.fecha);
+            if (!prescribedPace) continue;
+
+            const prescribedSecs = getPaceMidpoint(prescribedPace);
+            if (prescribedSecs <= 0) continue;
+
+            const diff = (prescribedSecs - realSecs) / prescribedSecs;
+            totalDiff += diff;
+            count++;
+
+            if (count === 6) break;
+        }
+
+        let performanceStatus = 'normal';
+        if (count > 0) {
+            const avgDiff = totalDiff / count;
+            if (avgDiff > 0.08) {
+                performanceStatus = 'above';
+            } else if (avgDiff < -0.10) {
+                performanceStatus = 'below';
+            }
+        }
+
+        const targetWeekNums = [semanaActualIndex + 1, semanaActualIndex + 2];
+        const semanasAjustadas = JSON.parse(localStorage.getItem('semanas_ajustadas') || '{}');
+
+        targetWeekNums.forEach(wNum => {
+            if (performanceStatus === 'normal') {
+                delete semanasAjustadas[wNum];
+            } else {
+                const week = planSemanas.find((w: any) => w.semana_num === wNum);
+                if (!week) return;
+
+                const adjustedWeek = JSON.parse(JSON.stringify(week));
+                adjustedWeek.sesiones.forEach((s: any) => {
+                    if (s.pace_objetivo) {
+                        if (performanceStatus === 'above') {
+                            s.pace_objetivo = adjustPace(s.pace_objetivo, -0.04);
+                            s.ajustado = true;
+                        } else if (performanceStatus === 'below') {
+                            s.pace_objetivo = adjustPace(s.pace_objetivo, 0.05);
+                            s.ajustado = true;
+
+                            const note = "Ajustado por rendimiento — mantén HR como prioridad";
+                            if (!s.descripcion.includes(note)) {
+                                s.descripcion = s.descripcion 
+                                    ? `${s.descripcion} | ${note}`
+                                    : note;
+                            }
+                        }
+                    }
+                });
+                semanasAjustadas[wNum] = adjustedWeek;
+            }
+        });
+
+        localStorage.setItem('semanas_ajustadas', JSON.stringify(semanasAjustadas));
+
+        renderMacroTimeline();
+        renderSemanaActual();
+    }
+
+    function renderMacroTimeline() {
+        const gridEl = document.getElementById('macro-weeks-grid');
+        if (!gridEl) return;
+
+        const config = DB.getConfig();
+        const semanaActual = config.semana_actual || ATLETA.semana_actual;
+        const checkpoints = DB.getCheckpoints();
+        const planSemanas = JSON.parse(localStorage.getItem('plan_semanas') || '[]');
+        const totalWeeks = planSemanas.length || 24;
+
+        let html = '';
+        for (let w = 1; w <= totalWeeks; w++) {
+            const weekData = planSemanas.find((item: any) => item.semana_num === w);
+
+            let phase = '';
+            let bgClass = '';
+            if (w <= 4) {
+                phase = 'Adaptativa';
+                bgClass = 'bg-surface-variant text-primary';
+            } else if (w <= 14) {
+                phase = 'Acumulación';
+                bgClass = 'bg-tertiary-container text-primary';
+            } else if (w <= 22) {
+                phase = 'Transformación';
+                bgClass = 'bg-primary-container text-primary';
+            } else {
+                phase = 'Realización';
+                bgClass = 'bg-secondary-container text-primary';
+            }
+
+            const isDownload = [4, 8, 12, 16, 20, 24, 26].includes(w);
+            const borderClass = isDownload ? 'border-[3px] border-dashed border-primary' : 'brutal-border';
+
+            const hasCheckpoint = checkpoints.some((cp: any) => cp.semana_ref === w || cp.semana === w);
+
+            const isCurrent = (w === semanaActual);
+            let currentClasses = '';
+            if (isCurrent) {
+                currentClasses = 'bg-primary text-on-primary brutal-shadow scale-105 z-10';
+            }
+
+            let checkmarkHtml = '';
+            if (weekData) {
+                const hoyStr = new Date().toISOString().split('T')[0];
+                if (weekData.fecha_fin < hoyStr) {
+                    const sesiones = DB.getSesiones();
+                    const hasSession = sesiones.some((s: any) => {
+                        const sDate = s.fecha || (s.fecha_iso ? s.fecha_iso.split('T')[0] : null);
+                        return sDate && sDate >= weekData.fecha_inicio && sDate <= weekData.fecha_fin;
+                    });
+                    if (hasSession) {
+                        checkmarkHtml = `
+                            <div class="absolute top-[8px] right-[8px] w-[20px] h-[20px] rounded-full bg-[#22c55e] text-white flex items-center justify-center text-[10px] font-bold border border-primary z-20" title="Semana superada">✓</div>
+                        `;
+                    } else {
+                        checkmarkHtml = `
+                            <div class="absolute top-[8px] right-[8px] w-[20px] h-[20px] rounded-full bg-[#6b7280] text-white flex items-center justify-center text-[10px] font-bold border border-primary z-20" title="Semana pasada sin registros">✓</div>
+                        `;
+                    }
+                }
+            }
+
+            html += `
+                <button onclick="renderWeekDetail(${w})" 
+                    class="relative p-3 flex flex-col justify-between items-start min-h-[90px] text-left transition-all hover:scale-105 active:scale-95 ${isCurrent ? currentClasses : bgClass} ${borderClass}">
+                    ${checkmarkHtml}
+                    <div class="flex justify-between items-center w-full">
+                        <span class="font-headline font-bold text-sm">Sem ${w}</span>
+                        ${hasCheckpoint ? `<span class="material-symbols-outlined text-secondary font-bold text-sm fill-1 ${checkmarkHtml ? 'mr-[24px]' : ''}">flag</span>` : ''}
+                    </div>
+                    <div class="mt-auto">
+                        <span class="text-[9px] uppercase font-bold tracking-tight block opacity-80">${phase}</span>
+                        ${isDownload ? '<span class="text-[8px] uppercase font-bold tracking-tight text-secondary block leading-none mt-0.5">Descarga</span>' : ''}
+                    </div>
+                </button>
+            `;
+
+            const weekCheckpoints = checkpoints.filter((cp: any) => cp.semana_ref === w || cp.semana === w);
+            weekCheckpoints.forEach((cp: any) => {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const cpDate = new Date(cp.fecha_exacta + 'T12:00:00');
+                cpDate.setHours(0, 0, 0, 0);
+                const isPast = cpDate.getTime() < today.getTime();
+
+                let badgeHtml = '';
+                if (cp.completado === true) {
+                    badgeHtml = `<span class="px-2 py-0.5 brutal-border bg-[#22c55e] text-white text-[10px] font-bold uppercase">Completado</span>`;
+                } else if (isPast) {
+                    badgeHtml = `<span class="px-2 py-0.5 brutal-border bg-[#f97316] text-white text-[10px] font-bold uppercase">Pendiente registro</span>`;
+                } else {
+                    const diffTime = cpDate.getTime() - today.getTime();
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    badgeHtml = `<span class="px-2 py-0.5 brutal-border bg-white text-primary text-[10px] font-bold uppercase">Faltan ${diffDays} días</span>`;
+                }
+
+                const cpColorMap: any = {
+                    'test_campo': '#0055ff',
+                    'carrera_control': '#ffcc00',
+                    'carrera_objetivo': '#e63b2e'
+                };
+                const borderColor = cpColorMap[cp.tipo_checkpoint] || cpColorMap[cp.tipo] || '#1a1a1a';
+                const bgStyle = cp.completado ? 'background-color: #e2f5ea;' : 'background-color: #ffffff;';
+
+                let dateDisplay = cp.fecha_exacta;
+                try {
+                    const d = new Date(cp.fecha_exacta + 'T12:00:00');
+                    dateDisplay = d.toLocaleDateString('es-CU', { day: 'numeric', month: 'short', year: 'numeric' });
+                } catch (e) {}
+
+                html += `
+                    <div class="col-span-full brutal-border brutal-shadow-sm p-3 flex flex-row items-center justify-between min-h-[50px] text-left" 
+                         style="border-left: 6px solid ${borderColor}; ${bgStyle}">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🏆</span>
+                            <div>
+                                <h5 class="font-headline font-bold text-sm text-primary leading-tight">${cp.nombre || cp.tipo || 'Checkpoint'}</h5>
+                                <p class="text-[11px] text-on-surface-variant mt-0.5">
+                                    <strong>Fecha:</strong> ${dateDisplay} | 
+                                    <strong>Objetivo:</strong> ${cp.objetivo_metrico || cp.objetivo || 'N/A'}
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            ${badgeHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        gridEl.innerHTML = html;
+        renderWeekDetail(semanaActual);
+    }
+
+    function renderWeekDetail(weekNumber: number) {
+        const panelEl = document.getElementById('macro-week-detail-panel');
+        if (!panelEl) return;
+
+        document.querySelectorAll('#macro-weeks-grid button').forEach((btn, idx) => {
+            if (idx + 1 === weekNumber) {
+                btn.classList.add('ring-4', 'ring-primary');
+            } else {
+                btn.classList.remove('ring-4', 'ring-primary');
+            }
+        });
+
+        let phase = '';
+        let phaseClass = '';
+        let volStr = '';
+        if (weekNumber <= 4) {
+            phase = 'Adaptativa';
+            phaseClass = 'bg-surface-variant';
+            const info = PLAN_ADAPTATIVO[weekNumber - 1];
+            volStr = `Volumen: ${info.volumen_km} km (${info.tipo})`;
+        } else if (weekNumber <= 14) {
+            phase = 'Acumulación';
+            phaseClass = 'bg-tertiary-container';
+            volStr = 'Volumen Pico: 70 km';
+        } else if (weekNumber <= 22) {
+            phase = 'Transformación';
+            phaseClass = 'bg-primary-container';
+            volStr = 'Volumen Pico: 80 km';
+        } else {
+            phase = 'Realización';
+            phaseClass = 'bg-secondary-container';
+            volStr = 'Volumen Pico: 45 km (Taper)';
+        }
+
+        const { sessions } = getSessionsForWeekWithAdjustments(weekNumber);
+        const daysOrder = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+
+        let html = `
+            <div class="pb-4 border-b-2 border-primary mb-4 shrink-0">
+                <div class="flex justify-between items-start">
+                    <h4 class="font-headline font-bold text-lg uppercase">Detalle Semana ${weekNumber}</h4>
+                    <span class="px-2 py-0.5 brutal-border text-[10px] font-bold uppercase ${phaseClass}">${phase}</span>
+                </div>
+                <p class="text-xs font-semibold text-on-surface-variant mt-1">${volStr}</p>
+            </div>
+            <div class="flex-grow overflow-y-auto space-y-3 pr-1">
+        `;
+
+        daysOrder.forEach(d => {
+            const s = sessions[d];
+            if (!s) return;
+            const dayLabel = d.toUpperCase();
+
+            let detailsHtml = '';
+            if (s.carrera) {
+                detailsHtml = `
+                    <div class="text-[11px] mt-1 space-y-0.5 text-on-surface-variant">
+                        ${s.zona ? `<p><strong>Zona:</strong> ${s.zona}</p>` : ''}
+                        ${s.duracion_min ? `<p><strong>Duración:</strong> ${s.duracion_min} mins</p>` : ''}
+                        ${s.pace_objetivo ? `<p><strong>Ritmo:</strong> ${s.pace_objetivo}</p>` : ''}
+                        ${s.hr_cap ? `<p><strong>Límite FC:</strong> ${s.hr_cap} bpm</p>` : ''}
+                        ${s.cadencia_objetivo ? `<p><strong>Cadencia:</strong> ${s.cadencia_objetivo} ppm</p>` : ''}
+                        ${s.descripcion ? `<p class="italic font-semibold mt-1 text-primary">"${s.descripcion}"</p>` : ''}
+                    </div>
+                `;
+            } else {
+                detailsHtml = `
+                    <p class="text-[11px] text-on-surface-variant italic font-semibold mt-1">"${s.descripcion || 'Sin carrera programada.'}"</p>
+                `;
+            }
+
+            html += `
+                <div class="p-3 bg-surface-bright brutal-border brutal-shadow-sm">
+                    <div class="flex justify-between items-center border-b border-primary pb-1 mb-2">
+                        <span class="font-headline font-bold text-xs uppercase text-primary">${dayLabel}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${s.ajustado ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 brutal-border bg-[#ffcc00] leading-none text-primary">Ajustado</span>' : ''}
+                            <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 brutal-border bg-surface-variant leading-none">${s.tipo}</span>
+                        </div>
+                    </div>
+                    ${detailsHtml}
+                </div>
+            `;
+        });
+
+        html += `
+            </div>
+        `;
+
+        panelEl.innerHTML = html;
+    }
+
+    function sonMismoDia(d1: Date, d2: Date) {
+        return d1.getFullYear() === d2.getFullYear() &&
+            d1.getMonth() === d2.getMonth() &&
+            d1.getDate() === d2.getDate();
+    }
+
+    function getDatesOfCurrentWeek() {
+        const today = new Date();
+        const currentDayOfWeek = today.getDay();
+        const distanceToMonday = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek;
+        const monday = new Date(today);
+        monday.setDate(today.getDate() + distanceToMonday);
+        monday.setHours(0, 0, 0, 0);
+
+        const dates = [];
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            dates.push(d);
+        }
+        return dates;
+    }
+
+    function renderSemanaActual() {
+        const containerEl = document.getElementById('actual-week-days-grid');
+        const titleEl = document.getElementById('actual-week-title');
+        const badgeEl = document.getElementById('actual-week-badge');
+        if (!containerEl) return;
+
+        const config = DB.getConfig();
+        const semanaActual = config.semana_actual || ATLETA.semana_actual;
+
+        if (titleEl) titleEl.textContent = `Semana Actual (Semana ${semanaActual})`;
+
+        let phase = '';
+        let phaseClass = '';
+        if (semanaActual <= 4) {
+            phase = 'Adaptativa';
+            phaseClass = 'bg-surface-variant';
+        } else if (semanaActual <= 14) {
+            phase = 'Acumulación';
+            phaseClass = 'bg-tertiary-container';
+        } else if (semanaActual <= 22) {
+            phase = 'Transformación';
+            phaseClass = 'bg-primary-container';
+        } else {
+            phase = 'Realización';
+            phaseClass = 'bg-secondary-container';
+        }
+        if (badgeEl) {
+            badgeEl.textContent = `Fase ${phase}`;
+            badgeEl.className = `px-3 py-1 brutal-border text-xs font-bold uppercase ${phaseClass}`;
+        }
+
+        const { sessions } = getSessionsForWeekWithAdjustments(semanaActual);
+        const daysOrder = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+        const weekDates = getDatesOfCurrentWeek();
+        const sesionesDB = DB.getSesiones();
+
+        let html = '';
+        daysOrder.forEach((d, idx) => {
+            const s = sessions[d];
+            if (!s) return;
+            const targetDate = weekDates[idx];
+            const dayLabel = d.toUpperCase();
+
+            const dateStr = targetDate.toLocaleDateString('es-CU', { day: 'numeric', month: 'short' });
+
+            const realSesion = sesionesDB.find((ses: any) => {
+                const f = ses.fecha_iso || (ses.id ? new Date(ses.id).toISOString() : null);
+                if (!f) return false;
+                return sonMismoDia(new Date(f), targetDate);
+            });
+
+            let statusHtml = '';
+            if (realSesion) {
+                const durTarget = s.duracion_min ? `${s.duracion_min}m` : '-';
+                const paceTarget = s.pace_objetivo ? s.pace_objetivo : '-';
+                const hrTarget = s.hr_cap ? `cap ${s.hr_cap} bpm` : '-';
+                const cadTarget = s.cadencia_objetivo ? `${s.cadencia_objetivo} ppm` : '-';
+
+                statusHtml = `
+                    <div class="mt-3 p-2 bg-emerald-50 border border-emerald-500 rounded-sm">
+                        <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-xs uppercase mb-1">
+                            <span class="material-symbols-outlined text-sm font-bold">check_circle</span>
+                            <span>Realizado</span>
+                        </div>
+                        <div class="text-[10px] text-emerald-800 space-y-0.5 leading-tight">
+                            <p><strong>Distancia:</strong> ${realSesion.distancia || '-'} km</p>
+                            <p><strong>Tiempo:</strong> ${realSesion.duracion || '-'} <span class="text-emerald-600/70 font-normal">(Obj: ${durTarget})</span></p>
+                            <p><strong>Ritmo:</strong> ${realSesion.ritmo || '-'} min/km <span class="text-emerald-600/70 font-normal">(Obj: ${paceTarget})</span></p>
+                            <p><strong>FC Media:</strong> ${realSesion.fc_media || '-'} bpm <span class="text-emerald-600/70 font-normal">(Obj: ${hrTarget})</span></p>
+                            ${realSesion.cadencia ? `<p><strong>Cadencia:</strong> ${realSesion.cadencia} ppm <span class="text-emerald-600/70 font-normal">(Obj: ${cadTarget})</span></p>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                statusHtml = `
+                    <button onclick="navigateTo('sesiones')" 
+                        class="brutal-button bg-primary-container text-[10px] w-full py-1.5 mt-3 flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-xs">add_circle</span>
+                        <span>Registrar Sesión</span>
+                    </button>
+                `;
+            }
+
+            let detailsHtml = '';
+            if (s.carrera) {
+                detailsHtml = `
+                    <div class="text-[11px] mt-2 space-y-1 text-on-surface-variant flex-grow">
+                        ${s.zona ? `<p><strong>Zona:</strong> ${s.zona}</p>` : ''}
+                        ${s.duracion_min ? `<p><strong>Duración:</strong> ${s.duracion_min} mins</p>` : ''}
+                        ${s.pace_objetivo ? `<p><strong>Ritmo:</strong> ${s.pace_objetivo}</p>` : ''}
+                        ${s.hr_cap ? `<p><strong>FC Cap:</strong> ${s.hr_cap} bpm</p>` : ''}
+                        ${s.cadencia_objetivo ? `<p><strong>Cadencia:</strong> ${s.cadencia_objetivo} ppm</p>` : ''}
+                        ${s.descripcion ? `<p class="italic font-semibold mt-2 text-primary border-t border-dashed border-primary pt-1 leading-normal">"${s.descripcion}"</p>` : ''}
+                    </div>
+                `;
+            } else {
+                detailsHtml = `
+                    <div class="text-[11px] text-on-surface-variant flex-grow flex flex-col justify-between">
+                        <p class="italic font-semibold mt-2 leading-normal">"${s.descripcion || 'Sin carrera programada.'}"</p>
+                        <div class="mt-3 flex justify-center py-2 bg-surface-container brutal-border">
+                            <span class="material-symbols-outlined text-2xl text-primary">fitness_center</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="brutal-card bg-white p-4 flex flex-col justify-between min-h-[300px]">
+                    <div class="flex flex-col">
+                        <div class="flex justify-between items-center border-b-2 border-primary pb-1 mb-2">
+                            <span class="font-headline font-bold text-sm text-primary">${dayLabel}</span>
+                            <span class="text-[10px] font-bold text-on-surface-variant font-headline">${dateStr}</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 brutal-border bg-surface-variant inline-block">${s.tipo}</span>
+                            ${s.ajustado ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 brutal-border bg-[#ffcc00] inline-block text-primary">Ajustado</span>' : ''}
+                        </div>
+                        ${detailsHtml}
+                    </div>
+                    <div class="mt-auto">
+                        ${statusHtml}
+                    </div>
+                </div>
+            `;
+        });
+
+        containerEl.innerHTML = html;
+    }
+
+    if (typeof window !== 'undefined') {
+        (window as any).switchPlanTab = switchPlanTab;
+        (window as any).renderPlanSection = renderPlanSection;
+        (window as any).renderWeekDetail = renderWeekDetail;
+        (window as any).renderSemanaActual = renderSemanaActual;
+        (window as any).recalibrarZonas = recalibrarZonas;
+        (window as any).ajustarProximasSemanas = ajustarProximasSemanas;
+        (window as any).renderMacroTimeline = renderMacroTimeline;
+    }
+</script>

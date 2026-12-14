@@ -1,0 +1,773 @@
+---
+// src/components/Dashboard.astro
+---
+
+<section id="section-dashboard" class="app-section p-4 md:p-8">
+    <!-- Header Welcome Card -->
+    <div class="brutal-card p-6 mb-6 bg-surface-bright flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-3xl font-bold uppercase font-headline">Panel de Control</h2>
+            <p class="text-on-surface-variant mt-1">¡Hola, Alejandro! Preparándote para el objetivo <strong class="text-secondary uppercase">Sub 3:00:00</strong> en Marabana 2026.</p>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="navigateTo('sesiones')" class="brutal-button bg-primary-container text-on-primary-container px-4 py-2 flex items-center gap-2 text-sm">
+                <span class="material-symbols-outlined text-sm">add_circle</span>
+                <span>Registrar Sesión</span>
+            </button>
+            <button onclick="abrirModalConfiguracion()" class="brutal-button bg-surface-dim hover:bg-primary-container text-on-surface px-4 py-2 flex items-center gap-2 text-sm">
+                <span class="material-symbols-outlined text-sm">settings</span>
+                <span>Configuración</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <!-- Cuenta Atrás -->
+        <div class="brutal-card bg-primary-container p-6 flex flex-col justify-between min-h-[160px] cursor-pointer transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_0px_#1a1a1a] focus:outline-none focus:ring-2 focus:ring-primary"
+            role="button" tabindex="0" onclick="navigateTo('carrera')"
+            onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); navigateTo('carrera'); }">
+            <div>
+                <span class="text-xs uppercase font-bold text-on-primary-container bg-surface-lowest px-2 py-0.5 brutal-border">Cuenta Atrás</span>
+                <h3 class="text-4xl font-headline font-bold mt-3" id="dashboard-countdown">-</h3>
+                <p id="dashboard-countdown-label" class="text-xs font-semibold uppercase mt-2 text-on-primary-container">Días para Marabana (15 Nov 2026)</p>
+            </div>
+        </div>
+
+        <!-- Progreso VDOT -->
+        <div class="brutal-card bg-surface-bright p-6 flex flex-col justify-between min-h-[160px] cursor-pointer transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_0px_#1a1a1a] focus:outline-none focus:ring-2 focus:ring-primary"
+            role="button" tabindex="0" onclick="navigateTo('metricas')"
+            onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); navigateTo('metricas'); }">
+            <div>
+                <div class="flex justify-between items-start">
+                    <span class="text-xs uppercase font-bold text-primary bg-surface-container px-2 py-0.5 brutal-border">Progreso VDOT</span>
+                    <span class="text-xs font-bold font-headline" id="dashboard-vdot-text">-</span>
+                </div>
+                <div class="w-full bg-surface-variant brutal-border h-6 mt-4 relative overflow-hidden">
+                    <div id="dashboard-vdot-bar" class="bg-tertiary progress-stripes h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="dashboard-vdot-range" class="flex justify-between text-[10px] font-bold uppercase mt-2">
+                <span>Inicio: 37.0</span>
+                <span>Meta: 50.0</span>
+            </div>
+        </div>
+
+        <!-- Sesión de Hoy -->
+        <div id="dashboard-sesion-hoy"
+            class="brutal-card bg-surface-bright p-6 flex flex-col justify-between min-h-[160px] cursor-pointer transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_0px_#1a1a1a] focus:outline-none focus:ring-2 focus:ring-primary"
+            role="button" tabindex="0" onclick="navigateTo('plan'); switchPlanTab('actual');"
+            onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); navigateTo('plan'); switchPlanTab('actual'); }">
+            <!-- Dynamic Content -->
+        </div>
+    </div>
+
+    <!-- Main Widgets Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Gráfico de Volumen -->
+        <div class="brutal-card bg-surface-bright p-6 flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_0px_#1a1a1a] focus:outline-none focus:ring-2 focus:ring-primary"
+            role="button" tabindex="0" onclick="navigateTo('plan')"
+            onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); navigateTo('plan'); }">
+            <div>
+                <h4 class="font-headline font-bold uppercase text-lg mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">bar_chart</span>
+                    <span>Volumen Semanal (Últimas 8 Semanas)</span>
+                </h4>
+                <div id="dashboard-volumen-semanal">
+                    <!-- Dynamic Bars -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimas 3 Sesiones -->
+        <div class="brutal-card bg-surface-bright p-6 flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_0px_#1a1a1a] focus:outline-none focus:ring-2 focus:ring-primary"
+            role="button" tabindex="0" onclick="navigateTo('metricas')"
+            onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); navigateTo('metricas'); }">
+            <div>
+                <h4 class="font-headline font-bold uppercase text-lg mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">history</span>
+                    <span>Últimas 3 Sesiones</span>
+                </h4>
+                <div id="dashboard-ultimas-sesiones">
+                    <!-- Dynamic List -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Checkpoints -->
+        <div class="brutal-card bg-surface-bright p-6 lg:col-span-2 cursor-pointer transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_0px_#1a1a1a] focus:outline-none focus:ring-2 focus:ring-primary"
+            role="button" tabindex="0"
+            onclick="navigateTo('plan'); switchPlanTab('fase'); setTimeout(() => { document.querySelector('#plan-tab-content-fase table')?.scrollIntoView({ behavior: 'smooth' }); }, 100);"
+            onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); this.click(); }">
+            <h4 class="font-headline font-bold uppercase text-lg mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">flag</span>
+                <span>Checkpoints de Control</span>
+            </h4>
+            <div id="dashboard-checkpoints">
+                <!-- Dynamic List -->
+            </div>
+        </div>
+
+        <!-- Weather Widget -->
+        <div id="weather-widget-container" class="brutal-card bg-surface-bright p-6 flex flex-col justify-between min-h-[350px]">
+            <!-- Dynamic Weather Content -->
+        </div>
+    </div>
+</section>
+
+<script>
+    import { DB } from '../scripts/db.js';
+    import { ATLETA } from '../scripts/athlete.js';
+
+    function calcularDias() {
+        const hoy = new Date();
+        const target = new Date(ATLETA.fecha_marabana);
+        target.setHours(0, 0, 0, 0);
+        const today = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+        const diff = target.getTime() - today.getTime();
+        return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function obtenerSimboloEstado(estado: any) {
+        if (estado === 'completado' || estado === true) {
+            return '<span class="text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 brutal-border text-xs rounded-sm">✓</span>';
+        } else if (estado === 'no_completado' || estado === false || estado === 'perdido') {
+            return '<span class="text-red-600 font-bold bg-red-50 px-2 py-0.5 brutal-border text-xs rounded-sm">✗</span>';
+        } else {
+            return '<span class="text-amber-500 font-bold bg-amber-50 px-2 py-0.5 brutal-border text-xs rounded-sm">⚠</span>';
+        }
+    }
+
+    async function actualizarClima() {
+        const container = document.getElementById('weather-widget-container');
+        if (!container) return;
+
+        let isRaceWeek = false;
+        let lat = 21.3833;
+        let lon = -77.9167;
+        let city = "Camagüey";
+        let tempThreshold = 26;
+
+        try {
+            const storedCheckpoints = localStorage.getItem('checkpoints');
+            if (storedCheckpoints) {
+                const cps = JSON.parse(storedCheckpoints);
+                const cp4 = cps.find((c: any) => c.id === 'cp4');
+                if (cp4 && cp4.fecha_exacta) {
+                    const raceDate = new Date(cp4.fecha_exacta + "T00:00:00");
+                    const startDate = new Date(raceDate);
+                    startDate.setDate(raceDate.getDate() - 6);
+                    const now = new Date();
+                    const currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    if (currentDate >= startDate && currentDate <= raceDate) {
+                        isRaceWeek = true;
+                        lat = 23.1136;
+                        lon = -82.3666;
+                        city = "La Habana";
+                        tempThreshold = 28;
+                    }
+                }
+            }
+        } catch (e) {
+            console.error("Error en detección de semana de carrera", e);
+        }
+
+        const cacheKey = 'clima_cache';
+        const cacheTTL = 10800000;
+        let cache: any = null;
+        let cacheValido = false;
+
+        try {
+            const cachedStr = localStorage.getItem(cacheKey);
+            if (cachedStr) {
+                cache = JSON.parse(cachedStr);
+                if (Date.now() - cache.timestamp < cacheTTL) {
+                    cacheValido = true;
+                }
+            }
+        } catch (e) {
+            console.error("Error al leer clima_cache", e);
+        }
+
+        if (cacheValido && cache && cache.data) {
+            renderizarClima(cache.data, false);
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="animate-pulse space-y-4">
+                <div class="flex justify-between items-start">
+                    <div class="h-6 bg-surface-dim brutal-border w-2/3"></div>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 bg-surface-container brutal-border h-20">
+                        <div class="space-y-2 w-1/2">
+                            <div class="h-4 bg-surface-dim brutal-border w-3/4"></div>
+                            <div class="h-6 bg-surface-dim brutal-border w-1/2"></div>
+                        </div>
+                        <div class="w-12 h-12 bg-surface-dim brutal-border rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="p-2 bg-surface-container brutal-border h-12"></div>
+                        <div class="p-2 bg-surface-container brutal-border h-12"></div>
+                    </div>
+                </div>
+                <div class="h-16 bg-surface-container brutal-border w-full"></div>
+            </div>
+        `;
+
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,windspeed_10m,relativehumidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=America%2FHavana&forecast_days=3`;
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("API response not OK");
+            const data = await response.json();
+
+            localStorage.setItem(cacheKey, JSON.stringify({
+                data: data,
+                timestamp: Date.now()
+            }));
+
+            renderizarClima(data, false);
+        } catch (error) {
+            console.error("Error al obtener clima de Open-Meteo", error);
+            if (cache && cache.data) {
+                renderizarClima(cache.data, true);
+            } else {
+                container.innerHTML = `
+                    <div>
+                        <h4 class="font-headline font-bold uppercase text-lg mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">cloud_off</span>
+                            <span>Clima</span>
+                        </h4>
+                        <div class="p-4 bg-secondary-container text-on-secondary-container brutal-border text-center text-xs font-semibold">
+                            <span class="material-symbols-outlined text-3xl mb-1 text-secondary">cloud_off</span>
+                            <p class="uppercase font-bold mb-1 text-secondary">Sin conexión</p>
+                            <p>Verifica tu conexión manualmente</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderizarClima(data: any, isStale: boolean) {
+            const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Havana' });
+            
+            const tomorrowDate = new Date();
+            tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+            const tomorrowStr = tomorrowDate.toLocaleDateString('en-CA', { timeZone: 'America/Havana' });
+
+            const currentHour = new Date().getHours();
+            const currentSlotIndex = data.hourly.time.findIndex((timeStr: string) => {
+                const [dPart, tPart] = timeStr.split('T');
+                if (dPart !== todayStr) return false;
+                const hour = parseInt(tPart.split(':')[0], 10);
+                return hour === currentHour;
+            });
+            const fallbackIndex = data.hourly.time.findIndex((timeStr: string) => timeStr.startsWith(todayStr));
+            const targetIndex = currentSlotIndex !== -1 ? currentSlotIndex : fallbackIndex;
+
+            if (targetIndex === -1) {
+                container.innerHTML = `<p class="text-xs font-semibold text-center text-secondary">Error al procesar datos del clima.</p>`;
+                return;
+            }
+
+            const currentTemp = Math.round(data.hourly.temperature_2m[targetIndex]);
+            const humidity = Math.round(data.hourly.relativehumidity_2m[targetIndex]);
+            const windSpeed = Math.round(data.hourly.windspeed_10m[targetIndex]);
+            const rainProbCurrent = data.hourly.precipitation_probability[targetIndex];
+
+            const dailyIndex = data.daily.time.indexOf(todayStr);
+            const maxTemp = dailyIndex !== -1 ? Math.round(data.daily.temperature_2m_max[dailyIndex]) : '--';
+            const minTemp = dailyIndex !== -1 ? Math.round(data.daily.temperature_2m_min[dailyIndex]) : '--';
+
+            const todaySlots = data.hourly.time.map((t: any, idx: any) => ({ t, idx })).filter((item: any) => item.t.startsWith(todayStr));
+            const maxRainProb = todaySlots.length > 0 
+                ? Math.max(...todaySlots.map((item: any) => data.hourly.precipitation_probability[item.idx]))
+                : 0;
+
+            let conditionIconName = 'sunny';
+            let conditionText = 'despejado';
+            if (rainProbCurrent > 50) {
+                conditionIconName = 'rainy';
+                conditionText = 'lluvia';
+            } else if (windSpeed > 20) {
+                conditionIconName = 'air';
+                conditionText = 'viento';
+            } else if (rainProbCurrent > 15) {
+                conditionIconName = 'partly_cloudy_day';
+                conditionText = 'parcial';
+            }
+
+            const todayWindowStr = obtenerVentanaDia(data, todayStr, tempThreshold);
+            const tomorrowWindowStr = obtenerVentanaDia(data, tomorrowStr, tempThreshold);
+
+            let windowBgClass = '';
+            let windowTextClass = '';
+            let windowIcon = '';
+            let windowTitle = '';
+            let windowMessage = '';
+
+            if (todayWindowStr) {
+                windowTitle = "Ventana Óptima de Hoy";
+                windowMessage = `Mejor hora: ${todayWindowStr}`;
+                windowBgClass = "bg-emerald-100 border-emerald-800";
+                windowTextClass = "text-emerald-800";
+                windowIcon = "check_circle";
+            } else if (tomorrowWindowStr) {
+                windowTitle = "Ventana Óptima de Mañana";
+                windowMessage = `Mañana: ${tomorrowWindowStr}`;
+                windowBgClass = "bg-primary-container";
+                windowTextClass = "text-on-primary-container";
+                windowIcon = "info";
+            } else {
+                windowTitle = "Sin Ventana Óptima";
+                windowMessage = "Sin ventana óptima — entrena antes de 6AM";
+                windowBgClass = "bg-secondary-container";
+                windowTextClass = "text-on-secondary-container";
+                windowIcon = "warning";
+            }
+
+            container.innerHTML = `
+                ${isRaceWeek ? `
+                <div class="bg-primary-container text-on-primary-container p-2 brutal-border text-xs font-bold uppercase mb-4 text-center">
+                    ⚡ SEMANA DE CARRERA — Clima en La Habana
+                </div>
+                ` : ''}
+
+                <div class="flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="font-headline font-bold uppercase text-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">wb_sunny</span>
+                                <span>Clima en ${city}</span>
+                            </h4>
+                            ${isStale ? `
+                            <span class="text-[9px] uppercase font-bold bg-[#ffcc00] text-black px-2 py-0.5 brutal-border leading-none">
+                                Datos desactualizados
+                            </span>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-surface-container brutal-border">
+                                <div>
+                                    <p class="text-sm font-bold uppercase text-primary font-headline">Temperatura</p>
+                                    <p class="text-3xl font-headline font-bold text-primary">${currentTemp}°C</p>
+                                    <p class="text-[10px] text-on-surface-variant font-bold uppercase mt-1">Min: ${minTemp}°C | Max: ${maxTemp}°C</p>
+                                </div>
+                                <span class="material-symbols-outlined text-5xl text-secondary" style="font-variation-settings: 'FILL' 1">${conditionIconName}</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="p-2 bg-surface-container brutal-border">
+                                    <p class="font-bold text-primary">Humedad</p>
+                                    <p class="font-headline font-bold text-sm text-primary">${humidity}%</p>
+                                </div>
+                                <div class="p-2 bg-surface-container brutal-border">
+                                    <p class="font-bold text-primary">Lluvia (Máx)</p>
+                                    <p class="font-headline font-bold text-sm text-primary">${maxRainProb}%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 ${windowBgClass} ${windowTextClass} brutal-border text-xs font-semibold leading-relaxed">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="material-symbols-outlined text-sm font-bold">${windowIcon}</span>
+                            <span class="uppercase font-bold">${windowTitle}</span>
+                        </div>
+                        <p>${windowMessage}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function obtenerVentanaDia(data: any, dateStr: string, tempThreshold: number) {
+            const optimalHours = [];
+            for (let i = 0; i < data.hourly.time.length; i++) {
+                const timeStr = data.hourly.time[i];
+                const [dPart, tPart] = timeStr.split('T');
+                if (dPart !== dateStr) continue;
+
+                const hour = parseInt(tPart.split(':')[0], 10);
+                const isMorning = (hour === 5 || hour === 6);
+                const isEvening = (hour === 18);
+                if (!isMorning && !isEvening) continue;
+
+                const temp = data.hourly.temperature_2m[i];
+                const rainProb = data.hourly.precipitation_probability[i];
+                const windSpeed = data.hourly.windspeed_10m[i];
+
+                if (temp <= tempThreshold && rainProb <= 15 && windSpeed <= 25) {
+                    optimalHours.push(hour);
+                }
+            }
+
+            if (optimalHours.length === 0) return null;
+
+            optimalHours.sort((a, b) => a - b);
+            
+            const ranges = [];
+            let start = optimalHours[0];
+            let prev = start;
+
+            for (let i = 1; i < optimalHours.length; i++) {
+                if (optimalHours[i] === prev + 1) {
+                    prev = optimalHours[i];
+                } else {
+                    ranges.push({ start, end: prev + 1 });
+                    start = optimalHours[i];
+                    prev = start;
+                }
+            }
+            ranges.push({ start, end: prev + 1 });
+
+            return ranges.map(r => {
+                const pad = (n: number) => String(n).padStart(2, '0');
+                return `${pad(r.start)}:00 – ${pad(r.end)}:00`;
+            }).join(' y ');
+        }
+    }
+
+    function renderDashboard() {
+        const welcomeTextEl = document.querySelector('#section-dashboard p.text-on-surface-variant');
+        if (welcomeTextEl) {
+            welcomeTextEl.innerHTML = `¡Hola, ${ATLETA.nombre}! Preparándote para el objetivo <strong class="text-secondary uppercase">${ATLETA.objetivo_carrera}</strong> en Marabana 2026.`;
+        }
+
+        const countdownEl = document.getElementById('dashboard-countdown');
+        if (countdownEl) {
+            const diasRestantes = calcularDias();
+            countdownEl.textContent = diasRestantes > 0 ? `${diasRestantes} Días` : '0 Días';
+        }
+        const countdownLabelEl = document.getElementById('dashboard-countdown-label');
+        if (countdownLabelEl) {
+            const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+            const formattedDate = new Date(ATLETA.fecha_marabana).toLocaleDateString('es-ES', options);
+            countdownLabelEl.textContent = `Días para Marabana (${formattedDate})`;
+        }
+
+        const config = DB.getConfig();
+        const vdotActual = config.vdot_actual;
+        const startVdot = ATLETA.vdot_actual;
+        const metaVdot = ATLETA.vdot_objetivo;
+        const pct = Math.max(0, Math.min(100, ((vdotActual - startVdot) / (metaVdot - startVdot)) * 100));
+
+        const vdotTextEl = document.getElementById('dashboard-vdot-text');
+        if (vdotTextEl) {
+            vdotTextEl.textContent = `${vdotActual.toFixed(1)} / ${metaVdot.toFixed(1)}`;
+        }
+        const vdotBarEl = document.getElementById('dashboard-vdot-bar');
+        if (vdotBarEl) {
+            vdotBarEl.style.width = `${pct}%`;
+        }
+        const vdotRangeEl = document.getElementById('dashboard-vdot-range');
+        if (vdotRangeEl) {
+            vdotRangeEl.innerHTML = `<span>Inicio: ${startVdot.toFixed(1)}</span><span>Meta: ${metaVdot.toFixed(1)}</span>`;
+        }
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+        const planSemanas = JSON.parse(localStorage.getItem('plan_semanas') || '[]');
+        const targetWeek = planSemanas.find((w: any) => tomorrowStr >= w.fecha_inicio && tomorrowStr <= w.fecha_fin);
+
+        const daysOfWeek = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+        const tomorrowDayName = daysOfWeek[tomorrow.getDay()];
+        const tomorrowDayCapitalized = tomorrowDayName.charAt(0).toUpperCase() + tomorrowDayName.slice(1);
+
+        const sesionContainer = document.getElementById('dashboard-sesion-hoy');
+        if (sesionContainer) {
+            let html = '';
+
+            if (!targetWeek) {
+                html = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs uppercase font-bold text-primary bg-surface-container px-2 py-0.5 brutal-border leading-none">Plan completado</span>
+                        <span class="text-xs font-headline font-bold text-on-surface">${tomorrowDayCapitalized}</span>
+                    </div>
+                    <h4 class="font-headline font-bold text-base leading-tight mb-1">¡Objetivo alcanzado!</h4>
+                    <p class="text-xs text-on-surface-variant italic leading-relaxed">"Has completado tu plan de entrenamiento. ¡A por todas en la carrera!"</p>
+                    <div class="mt-2 flex items-center justify-center p-2 bg-surface-container brutal-border">
+                        <span class="material-symbols-outlined text-3xl text-secondary" style="font-variation-settings: 'FILL' 1">emoji_events</span>
+                    </div>
+                `;
+            } else if (tomorrow.getDay() === 1) {
+                html = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs uppercase font-bold text-primary bg-surface-container px-2 py-0.5 brutal-border leading-none">Mañana entrenas</span>
+                        <span class="text-xs font-headline font-bold text-on-surface">Lunes</span>
+                    </div>
+                    <h4 class="font-headline font-bold text-base leading-tight mb-1">Protocolo de Tendones + Movilidad</h4>
+                    <p class="text-xs text-on-surface-variant italic leading-relaxed">"Sesión de fuerza isométrica e HSR para salud del tendón de Aquiles + movilidad articular."</p>
+                    <div class="mt-2 flex items-center justify-center p-2 bg-surface-container brutal-border">
+                        <span class="material-symbols-outlined text-3xl text-primary">fitness_center</span>
+                    </div>
+                `;
+            } else {
+                const sessionTomorrow = targetWeek.sesiones.find((s: any) => s.dia === tomorrowDayName);
+
+                if (sessionTomorrow && sessionTomorrow.carrera) {
+                    html = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs uppercase font-bold text-primary bg-surface-container px-2 py-0.5 brutal-border leading-none">Mañana entrenas</span>
+                            <span class="text-xs font-headline font-bold text-on-surface">${tomorrowDayCapitalized}</span>
+                        </div>
+                        <span class="text-[10px] uppercase font-bold text-secondary bg-secondary-container px-2 py-0.5 brutal-border leading-none self-start mb-2">${sessionTomorrow.tipo || 'Carrera'}</span>
+                        <h4 class="font-headline font-bold text-base leading-tight mb-2">Zona: ${sessionTomorrow.zona || 'Z2'}</h4>
+                        <div class="space-y-1 text-xs">
+                            ${sessionTomorrow.duracion_min ? `<p><strong>Duración:</strong> ${sessionTomorrow.duracion_min} mins</p>` : ''}
+                            ${sessionTomorrow.pace_objetivo ? `<p><strong>Ritmo:</strong> ${sessionTomorrow.pace_objetivo}</p>` : ''}
+                            ${sessionTomorrow.hr_cap ? `<p><strong>Límite FC:</strong> ${sessionTomorrow.hr_cap} bpm</p>` : ''}
+                            ${sessionTomorrow.cadencia_objetivo ? `<p><strong>Cadencia meta:</strong> ${sessionTomorrow.cadencia_objetivo} ppm</p>` : ''}
+                            ${sessionTomorrow.descripcion ? `<p class="text-on-surface-variant italic mt-1 font-semibold">"${sessionTomorrow.descripcion}"</p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    const descStr = (sessionTomorrow && sessionTomorrow.descripcion) ? sessionTomorrow.descripcion : 'Día sin carrera programada. Recupera o haz movilidad ligera.';
+                    html = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs uppercase font-bold text-primary bg-surface-container px-2 py-0.5 brutal-border leading-none">Mañana entrenas</span>
+                            <span class="text-xs font-headline font-bold text-on-surface">${tomorrowDayCapitalized}</span>
+                        </div>
+                        <h4 class="font-headline font-bold text-base leading-tight mb-1">Mañana: Descanso activo</h4>
+                        <p class="text-xs text-on-surface-variant italic leading-relaxed">"${descStr}"</p>
+                        <div class="mt-2 flex items-center justify-center p-2 bg-surface-container brutal-border">
+                            <span class="material-symbols-outlined text-3xl text-primary">directions_walk</span>
+                        </div>
+                    `;
+                }
+            }
+            sesionContainer.innerHTML = html;
+        }
+
+        const volumenContainer = document.getElementById('dashboard-volumen-semanal');
+        if (volumenContainer) {
+            const sesionesRegistradas = DB.getSesiones();
+            const hoy = new Date();
+            const hoyStr = hoy.toISOString().split('T')[0];
+
+            let semana_actual_index = planSemanas.findIndex((w: any) => hoyStr >= w.fecha_inicio && hoyStr <= w.fecha_fin);
+            if (semana_actual_index === -1) {
+                semana_actual_index = (config.semana_actual || 1) - 1;
+            }
+
+            const totalSemanas = planSemanas.length;
+            let startIdx = 0;
+            let endIdx = 7;
+            if (semana_actual_index <= 3) {
+                startIdx = 0;
+                endIdx = Math.min(7, totalSemanas - 1);
+            } else if (semana_actual_index >= totalSemanas - 4) {
+                startIdx = Math.max(0, totalSemanas - 8);
+                endIdx = totalSemanas - 1;
+            } else {
+                startIdx = semana_actual_index - 3;
+                endIdx = semana_actual_index + 4;
+            }
+
+            const visibleWeeks = planSemanas.slice(startIdx, endIdx + 1);
+
+            function obtenerVolumenPlanificado(weekNum: number) {
+                if (weekNum === 1) return 43;
+                if (weekNum === 2) return 50;
+                if (weekNum === 3) return 55;
+                if (weekNum === 4) return 27;
+                if (weekNum <= 14) return 70;
+                if (weekNum <= 22) return 80;
+                return 45;
+            }
+
+            let maxVol = 0;
+            const weeksData = visibleWeeks.map((w: any) => {
+                const realSessionsInWeek = sesionesRegistradas.filter((s: any) => {
+                    const sDate = s.fecha || (s.fecha_iso ? s.fecha_iso.split('T')[0] : null);
+                    return sDate && sDate >= w.fecha_inicio && sDate <= w.fecha_fin;
+                });
+                const hasRealSessions = realSessionsInWeek.length > 0;
+                const realVolume = realSessionsInWeek.reduce((sum: number, s: any) => sum + parseFloat(s.distancia || 0), 0);
+
+                let volume = 0;
+                let esReal = false;
+                if (hasRealSessions) {
+                    volume = realVolume;
+                    esReal = true;
+                } else if (w.fecha_inicio > hoyStr) {
+                    volume = obtenerVolumenPlanificado(w.semana_num);
+                    esReal = false;
+                } else {
+                    volume = 0;
+                    esReal = true;
+                }
+
+                if (volume > maxVol) {
+                    maxVol = volume;
+                }
+
+                return {
+                    w,
+                    volume,
+                    esReal,
+                    isCurrent: w.semana_num === (semana_actual_index + 1)
+                };
+            });
+
+            const scaleMax = Math.max(maxVol, 10);
+
+            let volHtml = `
+                <div class="h-48 flex items-end justify-between gap-2 border-b-[3px] border-primary pb-2 pt-6">
+            `;
+
+            weeksData.forEach(wd => {
+                const pctVol = (wd.volume / scaleMax) * 100;
+                const label = `Sem ${wd.w.semana_num}`;
+
+                let barClass = "w-full bg-primary-container brutal-border progress-stripes hover:bg-primary transition-all duration-200";
+                let barStyle = `height: ${Math.max(pctVol, 4)}%;`;
+                if (!wd.esReal) {
+                    barStyle += " opacity: 0.3;";
+                }
+                if (wd.isCurrent) {
+                    barClass += " border-[#ffcc00] border-4";
+                }
+
+                volHtml += `
+                    <div class="flex-grow flex flex-col items-center group relative h-full justify-end">
+                        <div class="absolute -top-6 bg-primary text-on-primary text-[10px] px-2 py-0.5 brutal-border opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                            ${wd.volume.toFixed(1)} km ${wd.esReal ? '(Real)' : '(Plan)'}
+                        </div>
+                        ${wd.isCurrent ? `<div class="w-2.5 h-2.5 bg-[#ffcc00] rounded-full border-2 border-primary absolute -top-8 left-1/2 -translate-x-1/2 z-20" title="Semana Actual"></div>` : ''}
+                        <div class="${barClass}" style="${barStyle}"></div>
+                        <span class="text-[9px] font-bold uppercase mt-1 font-headline">${label}</span>
+                    </div>
+                `;
+            });
+
+            volHtml += `
+                </div>
+                <div class="flex justify-between items-center mt-3 text-xs text-on-surface-variant font-semibold">
+                    <span>Volumen máx escala: ${scaleMax.toFixed(0)} km</span>
+                    <span>Unidad: km/semana</span>
+                </div>
+            `;
+            volumenContainer.innerHTML = volHtml;
+        }
+
+        const ultimasContainer = document.getElementById('dashboard-ultimas-sesiones');
+        if (ultimasContainer) {
+            const sesiones = DB.getSesiones().slice(0, 3);
+            if (sesiones.length === 0) {
+                ultimasContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center p-6 text-center bg-surface-container brutal-border h-full min-h-[150px]">
+                        <span class="material-symbols-outlined text-3xl mb-2 text-on-surface-variant">directions_run</span>
+                        <p class="text-sm text-on-surface-variant font-semibold">No hay sesiones registradas.</p>
+                        <button onclick="navigateTo('sesiones')" class="brutal-button bg-primary-container text-xs px-3 py-1.5 mt-2">Registrar Sesión</button>
+                    </div>
+                `;
+            } else {
+                let ultHtml = '<div class="space-y-3">';
+                sesiones.forEach(s => {
+                    const fechaStr = new Date(s.fecha_iso || s.id).toLocaleDateString('es-CU', { day: 'numeric', month: 'short' });
+                    const estadoHTML = obtenerSimboloEstado(s.estado !== undefined ? s.estado : s.completado);
+                    const distStr = s.distancia ? `${s.distancia} km` : '';
+                    const durStr = s.duracion ? s.duracion : '';
+                    const detail = [distStr, durStr].filter(Boolean).join(' | ');
+
+                    ultHtml += `
+                        <div class="flex items-center justify-between p-3 bg-surface-bright brutal-border brutal-shadow-sm">
+                            <div>
+                                <h5 class="font-headline font-bold text-sm uppercase">${s.tipo || 'Carrera'}</h5>
+                                <p class="text-xs text-on-surface-variant">${fechaStr} ${detail ? `• ${detail}` : ''}</p>
+                            </div>
+                            <div>
+                                ${estadoHTML}
+                            </div>
+                        </div>
+                    `;
+                });
+                ultHtml += '</div>';
+                ultimasContainer.innerHTML = ultHtml;
+            }
+        }
+
+        const checkpointsContainer = document.getElementById('dashboard-checkpoints');
+        if (checkpointsContainer) {
+            const stored = localStorage.getItem('checkpoints');
+            let checkpoints = [];
+            if (stored) {
+                checkpoints = JSON.parse(stored);
+            } else {
+                checkpoints = DB.getCheckpoints();
+            }
+
+            let cpHtml = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            checkpoints.forEach((cp: any) => {
+                const completado = cp.completado;
+                const cpDate = new Date(cp.fecha_exacta + "T00:00:00");
+                const diffTime = cpDate.getTime() - today.getTime();
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                let iconName = 'flag';
+                let colorClass = 'bg-primary text-on-primary';
+                if (cp.tipo === 'test_campo' || cp.tipo_checkpoint === 'test_campo') {
+                    iconName = 'analytics';
+                    colorClass = 'bg-[#ffcc00] text-black';
+                } else if (cp.tipo === 'carrera_control' || cp.tipo_checkpoint === 'carrera_control') {
+                    iconName = 'speed';
+                    colorClass = 'bg-[#0055ff] text-white';
+                } else if (cp.tipo === 'carrera_objetivo' || cp.tipo_checkpoint === 'carrera_objetivo') {
+                    iconName = 'emoji_events';
+                    colorClass = 'bg-[#e63b2e] text-white';
+                }
+
+                let statusHtml = '';
+                if (completado) {
+                    statusHtml = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 brutal-border bg-[#c3f2cb] text-black shrink-0">Completado ✓</span>`;
+                } else if (diffDays >= 0) {
+                    statusHtml = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 brutal-border bg-surface-variant text-on-surface-variant shrink-0">En ${diffDays} días</span>`;
+                } else {
+                    statusHtml = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 brutal-border bg-[#ffe0b2] text-[#e65100] shrink-0">Pendiente de registro</span>`;
+                }
+
+                const dateOptions: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+                const formattedCpDate = new Date(cp.fecha_exacta + "T12:00:00").toLocaleDateString('es-ES', dateOptions);
+
+                cpHtml += `
+                    <div class="flex items-start gap-3 p-3 bg-surface-bright brutal-border brutal-shadow-sm ${completado ? 'opacity-75 bg-surface-container' : ''}">
+                        <div class="w-10 h-10 flex items-center justify-center brutal-border ${colorClass} shrink-0">
+                            <span class="material-symbols-outlined text-2xl">${iconName}</span>
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                                <span class="font-headline font-bold text-xs sm:text-sm text-primary truncate">Semana ${cp.semana_ref || cp.semana}: ${cp.nombre}</span>
+                                ${statusHtml}
+                            </div>
+                            <p class="text-[10px] text-on-surface-variant font-bold uppercase">${formattedCpDate}</p>
+                            <p class="text-[11px] text-on-surface-variant mt-1 leading-relaxed">
+                                <strong>Objetivo:</strong> <span class="text-secondary font-bold">${cp.objetivo_metrico || cp.objetivo}</span> — ${cp.objetivo_texto || cp.descripcion}
+                            </p>
+                            ${cp.resultado ? `<p class="text-xs font-semibold text-secondary mt-1 bg-surface-container p-1 brutal-border inline-block">Resultado: ${cp.resultado}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            cpHtml += '</div>';
+            checkpointsContainer.innerHTML = cpHtml;
+        }
+
+        actualizarClima();
+    }
+
+    if (typeof window !== 'undefined') {
+        (window as any).renderDashboard = renderDashboard;
+        (window as any).actualizarClima = actualizarClima;
+    }
+</script>

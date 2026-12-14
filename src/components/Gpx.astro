@@ -1,0 +1,19 @@
+---
+// src/components/Gpx.astro
+---
+
+<section id="section-gpx" class="app-section section-hidden p-4 md:p-8">
+    <div class="brutal-card p-6 bg-surface-bright mb-6">
+        <h2 class="text-3xl font-bold uppercase font-headline">Importar GPX (Mock)</h2>
+        <p class="text-on-surface-variant mt-1">Este es el panel del importador GPX inicial.</p>
+    </div>
+</section>
+
+<script>
+    function renderGPXHistorial() {
+        console.log("Rendering GPX Historial...");
+    }
+    if (typeof window !== 'undefined') {
+        window.renderGPXHistorial = renderGPXHistorial;
+    }
+</script>
